@@ -1,0 +1,84 @@
+---
+title: "Customer dashboard"
+description: "Requirements for the authenticated customer dashboard, including account overview, real-time figures from database records, charts, tables, and handling of loading, empty, success, and error states."
+sidebarTitle: "Dashboard"
+---
+
+The customer dashboard must be the authenticated user’s central view of their account, financial position, active services, and recent activity. Every figure must come from actual database records. The interface must support clear loading, empty, success, and error states so the customer always understands what is happening.
+
+## Dashboard sections
+
+The dashboard must include the following sections, each populated from real backend data:
+
+| Section | Content |
+| --- | --- |
+| Account overview | Customer profile summary, verification status, and key preferences |
+| Wallet balance | Available balance from the server-side ledger |
+| Available balance | Current spendable balance, distinct from any pending amounts |
+| Pending deposits | Deposits that have been initiated but not yet confirmed by the provider |
+| Recent transactions | Latest ledger entries with references, dates, and statuses |
+| Total orders | Count of all orders placed by the customer |
+| Pending orders | Orders awaiting payment or fulfillment |
+| Completed orders | Orders that have been successfully fulfilled |
+| Active number rentals | Virtual number rentals currently in Active or Expiring status |
+| Social media service orders | Orders for social media marketing and related services |
+| Notifications | Unread and recent in-app notifications |
+| Coupons | Active coupons applicable to the customer |
+| Referral program | Referral code and summary activity |
+| Support tickets | Open or recently updated support tickets |
+| Favorites | Saved items or services for quick access |
+| Profile | Quick link to profile and preference management |
+| Account security | Status of 2FA, recent activity, and security alerts |
+| Deposit history | Historical deposit records with transaction references |
+
+The platform must not fabricate balances, invent transaction histories, or display pretend sample statistics.
+
+## Charts and tables
+
+The dashboard must display readable charts and data tables for transactions and order activity.
+
+- Charts must be built with Recharts or an equivalent library, using actual database records grouped by date, status, or category.
+- Tables must support sorting, pagination, and clear status labels.
+- All chart data must update when the underlying data changes.
+
+## State handling
+
+Every dashboard section must handle the following states explicitly:
+
+<AccordionGroup>
+  <Accordion title="Loading">
+    Show a clear loading indicator while data is being fetched from the server. Skeleton placeholders are preferred over abrupt layout shifts.
+  </Accordion>
+
+  <Accordion title="Empty">
+    When a section has no data, display a helpful empty-state message that explains what belongs in the section and, where appropriate, links to the action that creates the first record (for example, a link to the virtual numbers marketplace).
+  </Accordion>
+
+  <Accordion title="Success">
+    When data is present, render it cleanly with correct formatting, currency symbols, and status labels.
+  </Accordion>
+
+  <Accordion title="Error">
+    If a query fails, show a friendly error message and a retry option. Never block the entire dashboard because one section errored.
+  </Accordion>
+</AccordionGroup>
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Virtual numbers and SMS" icon="globe" href="/customer/virtual-numbers">
+    Browse, search, and purchase virtual number rentals.
+  </Card>
+
+  <Card title="Number rentals" icon="phone" href="/customer/rentals">
+    Lifecycle and status management for active rentals.
+  </Card>
+
+  <Card title="Social media services" icon="share-2" href="/customer/social-media-services">
+    Order compliant social media marketing services.
+  </Card>
+
+  <Card title="Wallet and financial system" icon="wallet" href="/customer/wallet">
+    Balances, transactions, and financial audit trail.
+  </Card>
+</CardGroup>

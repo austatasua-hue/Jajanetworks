@@ -1,0 +1,94 @@
+---
+title: "Support and notifications"
+description: "Requirements for the customer support ticket system, notification channels, message types, and user preference controls."
+sidebarTitle: "Support and notifications"
+---
+
+The platform must provide a centralized support ticket system and a multi-channel notification framework. Customers must be able to open tickets, track responses, and manage notification preferences. Admins must be able to assign, prioritize, and resolve tickets through the admin portal.
+
+## Support tickets
+
+### Customer features
+
+Customers must be able to complete the following actions through the support interface:
+
+- Open a new ticket by selecting a category and describing the issue
+- Attach permitted file types to provide context or evidence
+- View the current status of all their tickets
+- Read responses from support staff
+- Reply to ongoing tickets with additional information
+- Close resolved tickets from their side
+
+### Admin features
+
+Authorized administrators must be able to perform the following actions through the admin portal:
+
+- View all open tickets and filter by status, category, priority, or assignee
+- Assign tickets to specific support staff members
+- Respond to customers through the ticket thread
+- Add internal notes visible only to staff
+- Change ticket priority (for example, low, normal, high, urgent)
+- Update ticket status as work progresses
+- View complete ticket history including all customer replies, staff responses, and internal notes
+
+### Ticket statuses
+
+Every ticket must have one of the following statuses. Status changes must be recorded with a timestamp and the actor who made the change.
+
+| Status | Description |
+| --- | --- |
+| Open | Newly created ticket, not yet reviewed by staff |
+| Pending | Awaiting response or additional information from the customer |
+| In Progress | Actively being worked on by assigned support staff |
+| Resolved | Issue addressed and solution provided |
+| Closed | Finalized, either after resolution or by customer request |
+
+## Notifications
+
+### Channels
+
+The platform must deliver notifications through the following channels. Customers must be able to enable or disable each channel independently where technically feasible.
+
+| Channel | Required | Notes |
+| --- | --- | --- |
+| In-app notifications | Yes | Delivered through the customer dashboard and mobile app |
+| Email notifications | Yes | Sent to the registered email address |
+| Order updates | Yes | Triggered by status changes on customer orders |
+| Payment confirmations | Yes | Sent after verified successful payment |
+| Deposit notifications | Yes | Sent after wallet deposit is confirmed |
+| Rental expiry reminders | Yes | Sent before virtual number rentals expire |
+| Security alerts | Yes | Triggered by password changes, suspicious login attempts, or other security events |
+| Support ticket updates | Yes | sent when staff reply or change ticket status |
+| Promotional messages | Configurable | Must require explicit opt-in; must respect preference settings |
+
+### Notification requirements
+
+- All notifications must be triggered by actual system events backed by database records
+- Notifications must include relevant identifiers such as order reference, transaction reference, or ticket number
+- Delivery failures must be logged and retried where appropriate
+
+<Warning>
+  The platform must never send misleading payment confirmations. A deposit notification must only be sent after the payment has been authoritatively confirmed by the payment provider. Notifications about pending or failed payments must clearly state the actual status and must not use language that implies success.
+</Warning>
+
+## Notification preferences
+
+Customers must be able to manage notification preferences from their account settings. The preferences interface must allow customers to:
+
+- Enable or disable promotional messages independently of transactional notifications
+- Choose which channels receive order and payment updates
+- Set preferences for rental expiry reminder frequency
+- Opt in or out of security alert emails
+
+Transactional notifications (order updates, payment confirmations, deposit notifications, security alerts, and support ticket updates) must remain enabled by default and must require explicit customer acknowledgment if disabled, with a clear warning that disabling them may result in missing important account information.
+
+## Integration with other modules
+
+Support tickets and notifications must integrate with the following platform modules:
+
+- [Orders](/customer/orders): Order status changes trigger notifications and must be referenceable from support tickets
+- [Wallet](/customer/wallet): Deposit confirmations and transaction alerts must link to the wallet transaction detail
+- [Virtual numbers](/customer/virtual-numbers): Rental expiry reminders must reference the specific rental and provide renewal options
+- [Rentals](/customer/rentals): Rental status changes must appear in the customer's notification feed
+
+For admin-facing support and ticket management tools, see the admin portal modules for [Support Tickets](/admin/modules), [Notifications](/admin/modules), and [Audit Logs](/admin/modules).

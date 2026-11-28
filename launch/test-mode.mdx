@@ -1,0 +1,78 @@
+---
+title: "Test mode"
+description: "Simulated banking-style test environment, features, the 17 financial test scenarios and internal transfer requirements."
+---
+
+The platform must include a simulated test environment for development and quality assurance. This is not a real bank or licensed deposit-taking institution. All test data, balances and transactions are simulated and must be clearly labelled.
+
+<Warning>
+  Test mode is a simulated environment. It does not move real money and must not be connected to live financial accounts. All test transactions must carry a visible "TEST" label.
+</Warning>
+
+## Test mode features
+
+The test environment must support:
+
+- Test customer accounts with simulated profiles and balances.
+- Simulated deposits, withdrawals and internal transfers.
+- Test references and simulated transaction statuses.
+- Test refunds and reversal flows.
+- Wallet statements and ledger views generated from test data.
+- Reconciliation dashboard for testing matching logic.
+- Transaction monitoring and admin review workflows.
+- Controlled utilities that simulate provider responses without calling live APIs.
+
+## The 17 test scenarios
+
+The following scenarios must be testable in test mode. Each must produce the expected outcome described.
+
+| # | Scenario | Expected outcome |
+| --- | --- | --- |
+| 1 | Successful deposit | Wallet credited once, ledger debit and credit entries balance, status moves to Successful, customer receives confirmation |
+| 2 | Failed deposit | No wallet credit, no ledger entries created, status moves to Failed, customer receives failure notification |
+| 3 | Pending deposit | Deposit record created in Pending status, no wallet credit yet, ledger not posted; remains pending until resolved |
+| 4 | Duplicate payment notification | Duplicate provider webhook for the same transaction is detected via idempotency check; wallet credited only once, duplicate ignored |
+| 5 | Rejected payment | Provider rejects payment; no wallet credit, no ledger entries, status moves to Failed or Cancelled |
+| 6 | Successful refund | Refund request authorized; compensating ledger entries posted, wallet debited, refund status moves to Successful |
+| 7 | Failed refund | Refund fails at provider or authorization denied; no ledger entries, status moves to Failed, customer notified |
+| 8 | Successful internal transfer | Between two test accounts; sender debited, recipient credited in a single atomic transaction, both balances updated, unique reference recorded |
+| 9 | Insufficient funds | Transfer or payment request exceeds available balance; request blocked, no ledger entries, customer receives error |
+| 10 | Concurrent transactions | Multiple simultaneous requests for the same account; all processed atomically, balances remain consistent, no race-condition overdrafts |
+| 11 | Duplicate transfer request | Same transfer reference submitted twice; second request detected and rejected, only one transfer posts |
+| 12 | Reversed transaction | Originally successful transaction reversed by admin or system; original entries remain immutable, new compensating entries created, audit trail records reversal |
+| 13 | Unauthorized transaction attempt | Request made without valid authentication or permission; blocked at API layer, no financial state change, security event logged |
+| 14 | Incorrect payment signature | Webhook or callback with invalid signature; rejected before any state change, no wallet credit, no ledger entries, error logged |
+| 15 | Payment webhook timeout | Provider webhook delayed beyond timeout; system handles gracefully, retries or falls back to polling, no duplicate crediting |
+| 16 | Database transaction rollback | Error during ledger posting; entire database transaction rolls back, no partial entries remain, state is consistent |
+| 17 | Ledger imbalance detection | Test case that deliberately creates unbalanced entries; detection mechanism flags imbalance, alerts admins, prevents posting |
+
+## Internal transfer requirements (if enabled)
+
+Internal transfers between test accounts must follow these rules:
+
+- Sender, recipient, amount, unique reference and description are required fields.
+- Authorization checks must confirm both accounts exist and the sender is authenticated.
+- Balance validation must confirm the sender has sufficient available balance.
+- The debit from sender and credit to recipient must occur in the same atomic database transaction.
+- Both account balances must update together, or the entire operation must roll back.
+- The system must prevent overdrafts, duplicate transfers and unauthorized access.
+- A confirmation receipt must be generated and stored.
+- An audit history entry must record the transfer for both parties.
+
+## Isolation from live accounts
+
+Test mode must be isolated from live accounts and live financial data:
+
+- Test accounts must use a separate identifier space or flag so they never overlap with production accounts.
+- Simulated transactions must never connect to live payment provider accounts or move real money.
+- Test provider credentials must be separate from production credentials.
+- Admin interfaces for test mode must be visually distinct, for example through banner colours or labels.
+- Test wallet balances and ledger entries must not appear in production reconciliation or reporting.
+
+## Test account setup
+
+The platform must provide utilities to create test accounts quickly:
+
+- Pre-seeded test customers with known credentials for QA use.
+- Utility endpoints or admin actions to reset test balances to a fixed starting amount.
+- Simulated provider responses that map test references to predefined outcomes (success, failure, pending).

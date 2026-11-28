@@ -1,0 +1,135 @@
+---
+title: "Architecture"
+description: "Tech stack, logical system diagram, rules for where logic runs and secrets live, and a suggested directory structure for the JAJA Global Market platform."
+---
+
+The JAJA Global Market platform must be a complete, interconnected full-stack application. Every important button, form, navigation item, transaction workflow, and admin action must have a defined, tested function. The architecture must keep secrets server-side, enforce authorization in server code, and support a mobile-first responsive experience across all major browsers and devices.
+
+## Tech stack
+
+The platform should be built with the following preferred stack. Deviations are acceptable if they preserve the same security boundaries and functional requirements.
+
+| Layer | Technology | Purpose |
+| --- | --- | --- |
+| Frontend framework | React + TypeScript | Component-based UI with type safety |
+| Build tool | Vite | Fast development builds and optimized production bundles |
+| Styling | Tailwind CSS | Utility-first responsive styling |
+| UI components | Accessible reusable components, Lucide icons | Consistent, accessible controls and iconography |
+| Charts | Recharts | Dashboard and analytics visualizations |
+| State and validation | Zod + lightweight state management | Schema validation and predictable UI state |
+| Backend and database | Supabase or secure Node.js backend | Auth, Postgres, storage, row-level security, server functions |
+| Database | PostgreSQL | Relational data with ACID compliance |
+| Authentication | Supabase Auth or equivalent | Secure sessions, email verification, optional MFA |
+| APIs | RESTful APIs with server-side validation | Client-server communication with validated payloads |
+| Hosting | Vercel or compatible | Edge-deployed frontend and serverless functions |
+| Version control | Version-controlled SQL migrations | Trackable, reversible schema changes |
+
+## Logical system diagram
+
+The following diagram shows how the layers interact, where secrets live, and how external providers connect.
+
+```mermaid
+flowchart TB
+    subgraph Client["Client (Browser / Mobile)"]
+        A[React + Vite + Tailwind]
+    end
+
+    subgraph Edge["Edge / Hosting"]
+        B[Static Assets / SSR]
+    end
+
+    subgraph Backend["Backend / Server"]
+        C[Supabase Auth]
+        D[Postgres Database]
+        E[Server Functions / Edge Functions]
+        F[Row-Level Security Policies]
+        G[Storage]
+    end
+
+    subgraph External["External Providers"]
+        H[Payment Providers<br/>Paystack / Flutterwave / Stripe]
+        I[Number / SMS Providers]
+        J[Email / Notification Services]
+    end
+
+    A -->|HTTPS| B
+    B -->|API Calls| E
+    E --> C
+    E --> D
+    D --> F
+    E --> G
+    E -->|Webhook + Server-to-Server| H
+    E -->|API + Credentials| I
+    E -->|API + Credentials| J
+
+    style Client fill:#F5F5F5
+    style Edge fill:#EAEAEA
+    style Backend fill:#D71920,color:#FFFFFF
+    style External fill:#151515,color:#FFFFFF
+```
+
+## Rules for where logic runs and secrets live
+
+The following rules must be enforced by the architecture, not just by convention:
+
+- All financial transactions, provider integrations, privileged admin actions, and payment verification must run in server-side functions or a secure backend. They must never run in the browser.
+- Secret keys, service-role credentials, provider API credentials, and payment secrets must be stored on the server only and injected through environment variables. They must never be exposed in frontend code, build logs, or client bundles.
+- Authentication must be handled by a secure backend service (for example Supabase Auth) with cookies or secure tokens. Frontend route guards may improve UX, but the server is the source of truth for access control.
+- Database row-level security policies must enforce that customers can access only their own private records. Frontend filtering must never substitute for server-side authorization.
+- Webhook handlers must verify provider signatures before acting on incoming events. Duplicate webhook processing must be prevented with idempotency checks.
+
+## Suggested directory structure
+
+The following structure is a suggestion for a React + Vite + Supabase project. Teams may adapt it if the same boundaries are maintained.
+
+```text
+jaja-global-market/
+├── public/
+│   └── assets/
+├── src/
+│   ├── assets/
+│   ├── components/
+│   │   ├── ui/
+│   │   ├── forms/
+│   │   ├── cards/
+│   │   ├── modals/
+│   │   ├── tables/
+│   │   ├── navigation/
+│   │   ├── dashboards/
+│   │   └── notifications/
+│   ├── hooks/
+│   ├── lib/
+│   │   ├── validation/
+│   │   └── utils/
+│   ├── pages/
+│   │   ├── public/
+│   │   ├── customer/
+│   │   └── admin/
+│   ├── routes/
+│   ├── stores/
+│   ├── styles/
+│   ├── types/
+│   └── App.tsx
+├── supabase/
+│   ├── migrations/
+│   ├── functions/
+│   ├── policies/
+│   └── seed.sql
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   └── e2e/
+├── .env.example
+├── vite.config.ts
+├── tailwind.config.js
+├── tsconfig.json
+└── package.json
+```
+
+Key directory responsibilities:
+
+- `src/components/`: Reusable, accessible UI building blocks used across public, customer, and admin surfaces.
+- `src/pages/`: Route-level pages separated by audience so public, customer, and admin areas are clearly isolated.
+- `supabase/functions/`: Server-side functions for financial transactions, provider integrations, payment webhooks, and admin actions.
+- `supabase/migrations/`: Version-controlled SQL migrations for schema creation, indexes, constraints, and RLS policies.
+- `tests/`: Unit, integration, and end-to-end tests covering critical paths including the 17 test-mode financial scenarios.

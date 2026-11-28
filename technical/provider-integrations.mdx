@@ -1,0 +1,73 @@
+---
+title: "Provider integrations"
+description: "Configuration fields, reliability requirements, secrets handling and test-mode display rules for virtual number and payment providers."
+---
+
+The platform must use a modular provider integration framework that supports virtual number (SMS) providers and payment providers. Admins configure each provider through the admin portal, and the system routes requests based on availability, country coverage and configured priority.
+
+## Provider configuration fields
+
+Each provider record must include the following fields:
+
+| Field | Type | Purpose |
+| --- | --- | --- |
+| Provider name | Text | Display name, e.g. "Provider A" |
+| Provider type | Enum | Virtual number or payment |
+| API endpoint | URL | Base URL for provider API calls |
+| API credentials | Encrypted text | Authentication keys or tokens |
+| Supported countries | Array / relation | Countries this provider covers |
+| Available services | Array | Services or products offered, e.g. SMS receive, voice |
+| Provider pricing | JSON / structured | Cost per unit from provider |
+| Provider status | Enum | Active, inactive, testing, error |
+| Connection status | Enum | Connected, not connected, test mode, error |
+| Automatic routing | Boolean | Whether this provider is eligible for automatic selection |
+| Backup provider | Relation | Fallback provider if this one fails |
+| Last synchronization | Timestamp | Last time inventory or status was synced |
+| Error logs | JSON / relation | Recent errors and response codes |
+
+Admins must be able to add, edit, deactivate and delete provider configurations where appropriate. Changes to provider credentials must be logged in the audit log.
+
+## Reliability requirements
+
+The platform must implement the following reliability controls for every provider integration:
+
+- **API timeouts**: All provider API calls must have defined timeouts. Slow or hung requests must not block customer actions indefinitely.
+- **Retry policies**: Transient failures must trigger a limited number of retries with exponential backoff. Permanent errors must fail fast and alert admins.
+- **Error handling**: Every provider response must be validated. Unexpected formats or error codes must be logged and surfaced to admins.
+- **Health checks**: The system must periodically check provider connectivity and update the connection status.
+- **Request logging**: All requests and responses (with sensitive values redacted) must be logged for debugging and audit purposes.
+- **Response validation**: Every response must be checked against an expected schema before use.
+- **Duplicate request prevention**: The system must prevent sending duplicate provider requests for the same customer action.
+- **Provider fallback**: Where configured, automatic routing must fall back to the backup provider if the primary fails.
+
+## Secrets handling
+
+Provider API credentials and secret keys must follow these rules:
+
+- All secrets stored server-side only, in encrypted form or secure environment variables.
+- Secrets must never be exposed in frontend code, browser console, API responses or logs.
+- Service-role credentials for the backend database must be restricted to server functions.
+- Access to provider credentials in the admin portal must be limited to Super Admin and roles explicitly granted provider configuration permission.
+- Rotation of credentials must be supported without code deployment.
+
+## Not-connected and test-mode display rules
+
+The platform must communicate provider status clearly to both admins and customers:
+
+- If a provider is not connected, the admin portal must show a "Not Connected" status and disable automatic routing to that provider.
+- If a provider is in test mode, all inventory and transactions through that provider must be clearly labelled "TEST MODE" in the admin portal and customer interfaces.
+- Customers must not see simulated inventory presented as live. Test-mode numbers or services must carry a visible test label.
+- Prices shown for test-mode providers must be clearly marked as test prices if they differ from live pricing.
+- Admins must be able to force a provider into test mode even after initial connection, for safe testing of changes.
+
+## Virtual number provider requirements
+
+Virtual number providers must additionally support:
+
+- Country inventory synchronization so the platform shows only verified available numbers.
+- Rental duration configuration and expiry tracking.
+- SMS message delivery or forwarding where legally authorized.
+- Rental status updates: Available, Reserved, Active, Expiring, Expired, Cancelled, Failed.
+- Renewal request forwarding to the provider where supported.
+
+The platform must never fabricate availability. All live inventory must come from verified provider integrations or be clearly labelled test-mode data.

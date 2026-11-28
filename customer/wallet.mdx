@@ -1,0 +1,96 @@
+---
+title: "Wallet"
+description: "Customer-facing wallet requirements including balances, deposits, verified confirmation flows, statements, and withdrawals where legally supported."
+sidebarTitle: "Wallet"
+---
+
+The platform must provide a secure, server-side wallet system for every customer. Wallet balances must reflect real database records backed by a double-entry ledger. No customer-facing UI may display fabricated balances, simulated histories, or pretend transactions.
+
+## Balance types
+
+Each customer wallet must track two distinct balance figures:
+
+| Balance type | Definition |
+| --- | --- |
+| Available balance | Funds that are cleared, confirmed, and ready for use |
+| Pending balance | Funds awaiting payment confirmation, processing, or settlement |
+
+Customers must see both figures clearly labeled on the wallet dashboard and throughout the customer interface. The total of all customer wallet balances must reconcile against the ledger at all times.
+
+## Deposit flow
+
+Deposits must follow a verified confirmation process. The platform must never credit a wallet before receiving authoritative, server-side payment confirmation from the configured provider.
+
+<Steps>
+  <Step title="Customer initiates deposit">
+    The customer selects a deposit amount, chooses an approved payment provider, and submits the deposit request from the wallet page.
+  </Step>
+  <Step title="Provider processes payment">
+    The customer completes payment through the provider's secure flow. The platform never stores card numbers, CVV codes, or sensitive payment credentials.
+  </Step>
+  <Step title="Server-side verification">
+    The backend verifies the payment using server-to-server confirmation, webhook signatures, and idempotency checks. Duplicate payment notifications must be prevented.
+  </Step>
+  <Step title="Wallet credited after confirmation">
+    Only after verified confirmation does the platform post a ledger transaction and update the customer's available balance. Unverified or failed payments must not change the wallet balance.
+  </Step>
+</Steps>
+
+## Transaction history
+
+Customers must be able to view a complete, searchable transaction history within their wallet. Each transaction record must include:
+
+- Unique transaction reference
+- Transaction type (deposit, refund, internal transfer, withdrawal if enabled)
+- Amount and currency
+- Status (Initiated, Pending, Processing, Successful, Failed, Reversed, Refunded, Cancelled)
+- Timestamp
+- Description or memo
+- Associated order or payment provider reference where applicable
+
+Customers must be able to apply the following filters to their transaction history:
+
+- Date range
+- Transaction type
+- Status
+- Search by reference or description
+
+## Statements and receipts
+
+The platform must generate the following documents from actual database records:
+
+- Wallet statements covering selectable date ranges
+- Downloadable receipts for individual transactions
+- Record of deposit confirmations and refund records
+
+All statements and receipts must be clearly labeled, include the transaction reference, and never display test data as live financial records.
+
+## Withdrawals
+
+If withdrawals are enabled and legally supported in the customer's jurisdiction, the platform must provide a withdrawal request feature subject to the following requirements:
+
+- Withdrawals require server-side authorization and balance validation
+- The requested amount must not exceed the available balance
+- Withdrawal requests must support status tracking (Initiated, Pending, Processing, Successful, Failed, Cancelled)
+- Both the wallet debit and any associated ledger entries must occur within the same atomic database transaction
+- Overdrafts and duplicate requests must be prevented
+- Complete audit history must be maintained for every withdrawal attempt
+
+<Warning>
+  Withdrawals must be disabled by default. They must only be enabled after legal review confirms compliance with applicable financial, consumer protection, and KYC/AML obligations in each target jurisdiction.
+</Warning>
+
+## Wallet security
+
+The platform must enforce the following security controls for all wallet operations:
+
+- All financial operations execute server-side; customers must never be able to edit balances or transaction records through the frontend
+- Every posted transaction must have corresponding debit and credit ledger entries that balance
+- Immutable posted entries; corrections require compensating entries
+- Atomic database transactions prevent partial updates
+- Idempotency keys prevent duplicate payment processing
+- Provider signatures must be verified for every webhook and confirmation
+- Admin balance adjustments must be restricted and logged in the audit trail
+- Refunds require explicit authorization and generate compensating ledger entries
+
+For internal architecture details, see [Ledger](/technical/ledger) and [Payments](/technical/payments).

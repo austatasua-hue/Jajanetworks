@@ -1,0 +1,90 @@
+---
+title: "Virtual numbers and SMS"
+description: "Requirements for browsing, searching, and filtering virtual numbers; inventory rules; supported countries; purchase and tracking; and incoming message handling with compliance guardrails."
+sidebarTitle: "Virtual numbers"
+---
+
+The virtual numbers marketplace must let customers browse and acquire SMS-capable phone numbers from multiple countries, with live inventory from provider integrations. All data must come from verified provider connections, and availability must never be fabricated.
+
+## Browse, search, and filter
+
+Customers must be able to:
+
+- Browse supported countries and view available number inventory.
+- Search countries by name or search by international dialing codes.
+- Filter inventory by provider, supported service, or country.
+- View verified inventory with details such as available numbers, prices, rental durations, and provider-supported features.
+- See permitted SMS functionality for each number.
+
+## Supported countries
+
+The platform must support virtual numbers for the following admin-managed countries, plus any additional destinations configured by administrators:
+
+- Nigeria
+- USA
+- UK
+- Canada
+- Germany
+- France
+- South Africa
+- Ghana
+- Kenya
+- India
+- UAE
+
+Administrators must be able to add, edit, or remove supported countries from the admin portal.
+
+## Purchase and tracking
+
+For each virtual number, customers must be able to:
+
+- Review accurate pricing based on real provider data.
+- Select a rental duration.
+- Purchase permitted services through the checkout flow.
+- Track order status and view rental expiry dates.
+- Request a supported renewal before the rental expires.
+
+<Steps>
+  <Step title="Select country and number">
+    The customer browses available inventory and chooses a number.
+  </Step>
+  <Step title="Set rental duration">
+    The customer picks the rental period and confirms pricing.
+  </Step>
+  <Step title="Checkout and payment">
+    The platform processes payment through the wallet or approved payment provider.
+  </Step>
+  <Step title="Activate rental">
+    After confirmation, the rental becomes Active and appears in the dashboard.
+  </Step>
+  <Step title="Track and renew">
+    The customer monitors expiry and submits renewal requests when supported.
+  </Step>
+</Steps>
+
+## Incoming messages
+
+The system may display incoming messages for a rented number only where legally authorized and supported by the provider integration. Displaying such messages must respect provider terms, telecommunication regulations, and applicable privacy laws.
+
+<Warning>
+  The platform must not facilitate unauthorized OTP interception, account takeover, or bypassing security verification. Any feature that enables reading third-party authentication codes for the purpose of compromising another account is prohibited.
+</Warning>
+
+## Inventory rules
+
+- All live inventory must come from verified provider integrations.
+- If a provider is not connected or is in test mode, the inventory must be clearly labelled as test-mode or configuration state.
+- Never display simulated inventory as live.
+- Admins manage provider availability, prices, and renewal rules.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Number rentals" icon="phone" href="/customer/rentals">
+    Rental lifecycle, statuses, and admin controls.
+  </Card>
+
+  <Card title="Customer orders" icon="shopping-cart" href="/customer/orders">
+    Order references, statuses, and history.
+  </Card>
+</CardGroup>

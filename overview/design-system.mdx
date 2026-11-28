@@ -1,0 +1,97 @@
+---
+title: "Design system"
+description: "Brand colours, design direction, reusable components, layout rules, and responsive requirements for the JAJA Global Market platform."
+sidebarTitle: "Design system"
+---
+
+The JAJA Global Market design system must establish a premium, trustworthy visual identity for an international digital services marketplace. Every screen must communicate security, accessibility, and professionalism while remaining clean and modern across all supported devices and browsers.
+
+## Brand colours
+
+The platform must use the following colour palette consistently across all customer-facing, admin, and marketing interfaces:
+
+| Role | Hex | Usage |
+| --- | --- | --- |
+| Primary | #D71920 | CTAs, active states, primary buttons, links, accents, brand highlights |
+| Secondary | #FFFFFF | Backgrounds, cards, negative space, contrast surfaces |
+| Dark | #151515 | Primary text, headers, dark mode surfaces, footer backgrounds |
+| Supporting light | #F5F5F5 | Section backgrounds, alternating rows, subtle containers |
+| Supporting neutral | #EAEAEA | Borders, dividers, disabled states, subtle separators |
+| Subtle silver | silver / #C0C0C0 | Secondary text, icons, muted labels, hints |
+
+All colour combinations must meet accessible contrast ratios for text and interactive elements. The red primary must be used with restraint on large areas to avoid visual fatigue.
+
+## Design direction
+
+The platform must present as a premium fintech and international technology marketplace. The design must prioritise:
+
+- Professional financial dashboard aesthetics with clean modern layouts
+- Excellent typography with clear hierarchy and consistent spacing
+- Subtle transitions that support usability without distraction
+- Professional icons from the Lucide icon set, sized consistently
+- High-quality service cards with clear pricing, availability, and action buttons
+- Clear navigation with immediate orientation on every screen
+- Trust signals, security badges, and international accessibility markers
+
+## Reusable components
+
+The frontend must include the following reusable, accessible UI components built with React, TypeScript, and Tailwind CSS:
+
+<AccordionGroup>
+  <Accordion title="Form and input components">
+    Buttons (primary, secondary, danger, ghost, loading), text inputs, number inputs, email inputs, password inputs with visibility toggle, select dropdowns, date pickers, text areas, checkboxes, radio groups, toggle switches, file uploaders with permitted type validation, and form error messages.
+  </Accordion>
+
+  <Accordion title="Layout and navigation components">
+    Responsive desktop sidebar with collapsible sections, mobile bottom navigation bar, top navigation bar with logo and account menu, breadcrumbs, page headers with actions, grid layouts, card containers, modals, drawers, and tabs.
+  </Accordion>
+
+  <Accordion title="Data display components">
+    Tables with sorting, pagination, and column visibility, dashboard widgets with charts (Recharts), stat cards, progress indicators, status badges, timelines, and activity logs.
+  </Accordion>
+
+  <Accordion title="Feedback and state components">
+    Toast notifications, inline alerts, loading skeletons, full-page loaders, empty states with helpful next actions, error pages, confirmation dialogs, and success confirmations.
+  </Accordion>
+</AccordionGroup>
+
+## Layout rules
+
+### Desktop sidebar
+
+On laptop and desktop viewports, the customer dashboard and admin portal must display a persistent left sidebar for primary navigation. The sidebar must be collapsible to an icon-only state and must remain accessible via keyboard and screen readers.
+
+### Mobile bottom navigation
+
+On mobile devices, the customer portal must display a bottom navigation bar with the most common actions (Dashboard, Browse, Orders, Wallet, Account). Taps must use the full touch target with sufficient spacing to prevent mis-taps. The admin portal may use a hamburger menu or a separate mobile-optimised navigation pattern on smaller screens.
+
+### Checkout and financial screens
+
+Checkout pages, wallet screens, deposit flows, and order confirmations must follow a professional checkout design with clear step indicators, price breakdowns, secure-connection indicators, and confirmation summaries.
+
+## Responsive device and browser support
+
+The platform must be fully responsive and functional on the following devices and browsers:
+
+| Category | Requirements |
+| --- | --- |
+| Mobile devices | Android phones, iPhones, tablets in portrait and landscape |
+| Desktop devices | Laptops and desktops of all common resolutions |
+| Browsers | Chrome, Safari, Firefox, Edge (latest two versions) |
+| Touch targets | All buttons, form fields, and navigation items must be usable on mobile |
+| Forms | All forms must be completable on a mobile screen without horizontal scrolling |
+| Dashboards | All dashboards, tables, and charts must reflow or scroll gracefully on small screens |
+
+## Things to avoid
+
+The design must avoid:
+
+- Excessive animation or motion that delays interaction
+- Visual clutter, oversized text, or cramped layouts
+- Unrealistic financial statistics or fabricated sample data presented as real
+- Inconsistent spacing, mismatched icon styles, or off-brand colours
+- Broken or incomplete mobile experiences for any customer workflow
+
+## Technical implementation
+
+Components must be built with React and TypeScript, styled with Tailwind CSS, and use Lucide icons. State management must be lightweight and predictable. Charts must use Recharts. Zod must validate all form inputs. The component directory structure must be modular and clearly organised so developers can locate, reuse, and extend any component without duplication.

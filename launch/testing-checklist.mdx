@@ -1,0 +1,146 @@
+---
+title: "Testing checklist"
+description: "Required tests grouped by area, the 17 financial scenarios and the definition of done before launch."
+---
+
+The platform must pass all tests in this checklist before deployment. Each item is presented as a task that must be completed and verified.
+
+## Authentication and sessions
+
+- [ ] Customer registration with full name, email and password succeeds.
+- [ ] Email verification link is sent and validates the account.
+- [ ] Login with correct credentials redirects to the personal dashboard.
+- [ ] Login with incorrect credentials fails with a clear error.
+- [ ] Forgot password flow sends a reset link and allows setting a new password.
+- [ ] Secure session management works: sessions expire, logout invalidates the session.
+- [ ] Optional two-factor authentication can be enabled, used and disabled.
+- [ ] Login history displays recent sessions.
+- [ ] Account activity shows meaningful security events.
+
+## Customer dashboard
+
+- [ ] Dashboard loads wallet balance, available balance and pending deposits from actual database records.
+- [ ] Recent transactions display with correct dates, amounts and statuses.
+- [ ] Order totals (total, pending, completed) reflect real data.
+- [ ] Active number rentals and social media service orders display accurately.
+- [ ] Notifications, coupons and referral status are visible where applicable.
+- [ ] Charts render without fabricated data.
+- [ ] Empty states appear when no data exists.
+- [ ] Loading states show during data fetch.
+- [ ] Error states handle failed API calls gracefully.
+
+## Country, search and filtering
+
+- [ ] Country selection persists across the session and updates pricing where relevant.
+- [ ] Currency selector changes display currency.
+- [ ] Search on virtual numbers marketplace returns relevant results.
+- [ ] Filtering by provider and supported service works correctly.
+- [ ] Search and filters function on mobile devices.
+
+## Product and service admin
+
+- [ ] Admins can create products and services with all required fields.
+- [ ] Editing a product updates it across the site immediately.
+- [ ] Category assignment and platform tags save correctly.
+- [ ] Pricing, delivery timeframe and availability fields validate on save.
+- [ ] Admin permissions restrict catalog changes to authorized roles.
+
+## Orders and checkout
+
+- [ ] Order creation generates a unique reference.
+- [ ] Order totals calculate correctly from unit price and quantity.
+- [ ] Checkout flow works in payment sandbox using test credentials.
+- [ ] Order status progresses through Pending Payment, Paid, Processing, Awaiting Fulfillment and Completed where applicable.
+- [ ] Order activity log records every important status change.
+- [ ] Customers can track their own orders but not others.
+
+## Provider API integrations
+
+- [ ] Virtual number provider API calls succeed with test credentials.
+- [ ] Inventory synchronization returns expected country and number data.
+- [ ] Payment provider sandbox deposits complete end to end.
+- [ ] Webhook handlers receive, verify and process test events.
+- [ ] Provider fallback logic activates when the primary provider is set to error.
+- [ ] Error responses are logged and surfaced to admins.
+
+## Notifications
+
+- [ ] In-app notifications appear for order updates and payment confirmations.
+- [ ] Email notifications send for key events (registration, deposit, order status change).
+- [ ] Rental expiry reminders trigger before expiration.
+- [ ] Security alerts send on password change and suspicious login.
+- [ ] Users can manage notification preferences.
+
+## Support tickets
+
+- [ ] Customers can open tickets, select a category and describe the issue.
+- [ ] File attachments accept permitted file types and reject others.
+- [ ] Customers can view ticket status and reply.
+- [ ] Admins can assign tickets, respond and add internal notes.
+- [ ] Status changes follow Open, Pending, In Progress, Resolved, Closed.
+- [ ] Resolved tickets can be closed by the customer.
+
+## Mobile responsiveness
+
+- [ ] All public pages render correctly on Android and iPhone.
+- [ ] Customer dashboard is usable on tablets and mobile devices.
+- [ ] Admin portal functions on laptops and desktops.
+- [ ] Forms, menus and buttons are accessible and usable on touch devices.
+- [ ] Navigation adapts between mobile bottom navigation and desktop sidebar.
+
+## Database permissions
+
+- [ ] Row-level security policies prevent customers from accessing other customers' private records.
+- [ ] Customers cannot read or modify admin data through the API.
+- [ ] Unauthenticated requests are blocked from protected customer and admin routes.
+- [ ] Admin actions are authorized server-side, not by frontend route hiding.
+
+## Security restrictions
+
+- [ ] Secure password hashing is in use (verify no plain text storage).
+- [ ] Rate limiting is active on authentication and sensitive API endpoints.
+- [ ] Input sanitization prevents injection attacks.
+- [ ] CSRF tokens or equivalent protections are in place where applicable.
+- [ ] Secure HTTP headers are configured on the server.
+- [ ] Provider secrets and payment credentials are not exposed in frontend bundle or network responses.
+
+## Error handling
+
+- [ ] API errors return structured messages without leaking stack traces or secrets.
+- [ ] Frontend handles 400, 401, 403, 404, 500 responses with appropriate user messaging.
+- [ ] Network failures show retry or contact support options.
+- [ ] Provider API timeouts degrade gracefully instead of hanging.
+
+## Test-mode financial scenarios
+
+All 17 scenarios documented in [/launch/test-mode](/launch/test-mode) must be executed and verified:
+
+- [ ] 1. Successful deposit
+- [ ] 2. Failed deposit
+- [ ] 3. Pending deposit
+- [ ] 4. Duplicate payment notification
+- [ ] 5. Rejected payment
+- [ ] 6. Successful refund
+- [ ] 7. Failed refund
+- [ ] 8. Successful internal transfer
+- [ ] 9. Insufficient funds
+- [ ] 10. Concurrent transactions
+- [ ] 11. Duplicate transfer request
+- [ ] 12. Reversed transaction
+- [ ] 13. Unauthorized transaction attempt
+- [ ] 14. Incorrect payment signature
+- [ ] 15. Payment webhook timeout
+- [ ] 16. Database transaction rollback
+- [ ] 17. Ledger imbalance detection
+
+## Definition of done
+
+The platform is ready for controlled production deployment when:
+
+1. Every item in this checklist is marked complete and has evidence of testing (logs, screenshots or signed QA record).
+2. All critical and high-priority issues discovered during testing are fixed and retested.
+3. The test-mode environment has passed all 17 financial scenarios without ledger imbalance or duplicate credits.
+4. Payment integrations remain in sandbox; live credentials are not deployed.
+5. Deployment instructions, environment variable documentation and database migration instructions are written and reviewed (see [/launch/deployment](/launch/deployment)).
+6. A final security and compliance review confirms no secrets are exposed and required policies are published.
+7. The mobile experience has been verified on at least one Android and one iOS device.

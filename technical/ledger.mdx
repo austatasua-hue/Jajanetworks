@@ -1,0 +1,131 @@
+---
+title: "Double-entry ledger"
+description: "Principles, entities, transaction statuses, worked examples, reversals, financial security and reconciliation requirements for the platform ledger."
+---
+
+The platform must maintain a real server-side double-entry ledger, not a frontend balance. Every posted transaction must create matching debit and credit entries that balance, so financial records remain auditable, consistent and protected from tampering.
+
+## Ledger principles
+
+The ledger must follow these rules:
+
+1. Every journal transaction must contain at least one debit and at least one credit.
+2. Total debits must equal total credits for every journal transaction.
+3. Once a journal is posted, its entries are immutable.
+4. Reversals are recorded as new compensating entries, not by editing existing entries.
+5. All financial operations run server-side; customers must not be able to edit balances or ledger data.
+
+## Ledger entities
+
+| Entity | Purpose |
+| --- | --- |
+| Users | Platform customers and staff accounts |
+| Wallets | Customer wallet records linked to users |
+| Ledger accounts | Chart of accounts assets, liabilities, revenue, clearing |
+| Ledger transactions | The journal header grouping related entries |
+| Ledger entries | Individual debit or credit lines |
+| Transactions | Business-level transaction records (deposits, payments, refunds) |
+| Deposits | Customer deposit requests and confirmations |
+| Refunds | Refund records linked to original transactions |
+| Reconciliation records | Daily matching between ledgers and provider reports |
+| Financial audit logs | Every balance adjustment and privileged action |
+
+## Transaction statuses
+
+| Status | Meaning |
+| --- | --- |
+| Initiated | Request created, no ledger impact yet |
+| Pending | Awaiting provider or internal confirmation |
+| Processing | Verification in progress |
+| Successful | Confirmed and posted to ledger |
+| Failed | Did not complete, no ledger change |
+| Reversed | Originally successful, then reversed by compensating entry |
+| Refunded | Refund completed and posted to ledger |
+| Cancelled | Cancelled before posting, no ledger change |
+
+## Worked example: customer deposit
+
+A customer deposits 100.00 via a payment provider. After server-verified confirmation, the system posts:
+
+| Account | Entry type | Amount | Rationale |
+| --- | --- | --- | --- |
+| Payment provider clearing | Debit | 100.00 | Asset: funds received from provider |
+| Customer wallet liability | Credit | 100.00 | Liability: platform now owes the customer 100.00 |
+
+Total debits (100.00) equal total credits (100.00). The customer's available balance increases as a result of the credit to Customer wallet liability.
+
+## Worked example: order paid from wallet
+
+A customer pays 100.00 for an order using wallet funds. The system posts:
+
+| Account | Entry type | Amount | Rationale |
+| --- | --- | --- | --- |
+| Customer wallet liability | Debit | 100.00 | Liability decreases: platform no longer owes the customer these funds |
+| Revenue | Credit | 100.00 | Revenue recognized for the service |
+
+Total debits (100.00) equal total credits (100.00). The customer's wallet balance decreases accordingly.
+
+## Reversals via compensating entries
+
+If a previously posted transaction must be reversed, the system must create a new journal transaction with opposite entries. For example, reversing the 100.00 deposit above:
+
+| Account | Entry type | Amount | Rationale |
+| --- | --- | --- | --- |
+| Customer wallet liability | Debit | 100.00 | Liability reduced: returning the owed amount |
+| Payment provider clearing | Credit | 100.00 | Asset reduced: funds no longer held |
+
+The original entries remain unchanged. The reversal is a separate, dated, referenced entry with its own audit trail.
+
+## Financial security requirements
+
+The platform must implement the following controls:
+
+- All financial operations execute server-side; customers never edit balances directly.
+- Database transactions must be atomic so ledger entries complete together or roll back together.
+- Idempotency keys must prevent duplicate payment processing from creating duplicate ledger entries.
+- Provider signatures must be verified before any ledger posting.
+- Posted entries must be immutable; no direct edits to historical records.
+- Compensating entries must be used for all reversals.
+- Every balance adjustment must be recorded with who made it, when and why.
+- Admin balance adjustments must be restricted to authorized roles and logged.
+- Refunds must require explicit authorization before posting.
+- A complete audit trail must exist for every ledger account and transaction.
+
+## Daily reconciliation
+
+The platform must run daily reconciliation between:
+
+1. Ledger entries and payment provider reports.
+2. Wallet balances and the sum of applicable ledger entries.
+3. Order totals and payment transaction totals.
+
+Discrepancies must generate alerts for finance admin review. Reconciliation records must include the date, scope, matched totals, unmatched items and reviewer notes.
+
+## Illustrative SQL constraint approach
+
+The following is an illustrative approach for enforcing balanced journals at the database level. It is labelled illustrative and may be adapted during implementation:
+
+```sql
+-- Illustrative: validate debits equal credits per ledger transaction
+CREATE OR REPLACE FUNCTION check_journal_balance()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF (
+    SELECT COALESCE(SUM(amount), 0)
+    FROM ledger_entries
+    WHERE ledger_transaction_id = NEW.ledger_transaction_id
+    AND entry_type = 'debit'
+  ) != (
+    SELECT COALESCE(SUM(amount), 0)
+    FROM ledger_entries
+    WHERE ledger_transaction_id = NEW.ledger_transaction_id
+    AND entry_type = 'credit'
+  ) THEN
+    RAISE EXCEPTION 'Debits and credits must balance per journal transaction';
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+```
+
+This illustrative trigger checks that debits and credits balance after each insert. The implementation team may choose application-level validation, database constraints or a combination depending on the chosen tech stack.

@@ -1,0 +1,78 @@
+---
+title: "Admin portal modules"
+description: "A complete list of the 30 admin portal modules, access requirements, supported record operations, and confirmation safety controls."
+---
+
+The JAJA Global Market admin portal must be a completely separate, secure application with backend authentication and role-based access control. It must never rely on hidden URLs or frontend-only route protection. All admin routes must be protected by server-side authorization, and every sensitive action must require an explicit confirmation dialog.
+
+## Access and session requirements
+
+- Administrators must authenticate through the same secure identity system used for customers, with backend enforcement of role-based access:
+- Every module must return 403 for roles without the required permissions:
+- Admin sessions must expire after a configured idle timeout and require re-authentication.
+- All sensitive admin actions must be logged to the audit log with the acting admin identity, timestamp, action type, and affected record.
+
+## Module inventory
+
+The platform must implement the following 30 admin modules. Each module must support search, filtering, export, and record-level actions appropriate to the domain.
+
+| # | Module | One-line purpose |
+| --- | --- | --- |
+| 1 | Business Overview | High-level operational summary of registrations, orders, and revenue for the current period. |
+| 2 | Customer Management | View, search, and manage customer accounts, verification status, and activity. |
+| 3 | Staff Management | Add, edit, deactivate, and assign roles to admin and support staff. |
+| 4 | Products | Manage product and service listings, including titles, descriptions, images, and availability. |
+| 5 | Service Categories | Create and organize service categories, assign services, and manage category metadata. |
+| 6 | Countries | Configure supported countries, dialing codes, flags, regional settings, and provider mappings. |
+| 7 | Currencies | Manage supported currencies, exchange rates where applicable, and display formatting rules. |
+| 8 | Virtual Number (SMS) Providers | Configure and monitor number providers, API endpoints, credentials, health checks, and status. |
+| 9 | Number Inventory | Track and manage the virtual number inventory, availability, pricing, and provider linkage. |
+| 10 | Rental Management | Administer rental lifecycle, including creation, renewal, expiry, cancellation, and status tracking. |
+| 11 | Social Media Services | Manage social media marketing services, packages, platforms, delivery times, and requirements. |
+| 12 | Order Management | Full order lifecycle control including review, assignment, status updates, and fulfillment coordination. |
+| 13 | Wallet Management | View customer wallet balances and transaction summaries, with read access and controlled adjustment. |
+| 14 | Deposits | Process, verify, reconcile, and monitor customer deposit requests and confirmations. |
+| 15 | Payments | Manage payment provider transactions, status tracking, reconciliation, and refund initiation. |
+| 16 | Refunds | Review, authorize, process, and audit refund requests with separation of duties. |
+| 17 | Financial Ledger | View the immutable double-entry ledger, audit transaction integrity, and investigate discrepancies. |
+| 18 | Transaction Reconciliation | Reconcile provider statements against platform transactions, detect mismatches, and record resolution. |
+| 19 | Support Tickets | Assign, respond to, and manage customer support tickets with full conversation history. |
+| 20 | Promotions | Configure promotional campaigns, eligibility rules, active dates, and distribution lists. |
+| 21 | Coupons | Create, issue, validate, and manage coupon codes with limits, expiry, and usage tracking. |
+| 22 | Referrals | Configure and monitor the referral program, track rewards, and validate referral completions. |
+| 23 | Homepage CMS | Edit homepage banners, featured sections, promotional text, and layout content dynamically. |
+| 24 | Notifications | Compose and manage in-app, email, and push notifications sent to customers and staff. |
+| 25 | Reports | Generate and export structured reports across customers, orders, finance, and support domains. |
+| 26 | Analytics | View visual dashboards for registrations, active customers, orders, gross sales, and refunds. |
+| 27 | Provider Integrations | Manage all provider connections, credentials, fallback routing, error logs, and synchronization schedule. |
+| 28 | Website Settings | Configure site-wide settings including branding, contact info, policies, SEO, and regional defaults. |
+| 29 | Audit Logs | Search and review every logged administrative and system action with full traceability. |
+| 30 | Security Monitoring | Monitor login attempts, failed access, anomalies, and session-level security events. |
+
+## Record operations per module
+
+Every module must support record operations appropriate to its domain. The platform must enforce authorization server-side for each operation, not just UI visibility.
+
+- **Add:** Create new records with full validation and uniqueness checks.
+- **Edit:** Update existing records with change tracking where applicable.
+- **Deactivate:** Soft-disable a record without deleting historical data.
+- **Archive:** Move aging or obsolete records out of active workflows while preserving audit history.
+- **Delete:** Permanent removal must be rare and require elevated authorization, with confirmation dialogs.
+- **Import:** Bulk import records from standardized files with validation and duplicate detection.
+- **Export:** Bulk export filtered results to common formats for review and external reporting.
+
+Modules 4, 5, 6, 7, 8, 9, 11, 20, 21, and 23 must support add and edit as core workflows. Modules 12, 13, 14, 15, 16, 17, 18, and 19 are primarily read and status-update workflows with limited add/edit scope. Modules 29 and 30 must be strictly read-only.
+
+## Confirmation dialogs
+
+The platform must display a confirmation dialog before any of the following actions:
+
+- Deactivating or deleting any record:
+- Changing a customer wallet balance or posting a ledger adjustment:
+- Processing or authorizing a refund:
+- Cancelling an active order or rental:
+- Removing a number from inventory or reassigning its provider:
+- Changing website settings or homepage CMS content:
+- Deleting or modifying staff roles and permissions:
+
+Each confirmation must require an explicit submit and must log the action and the confirming admin to the audit log.

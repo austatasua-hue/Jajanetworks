@@ -1,0 +1,76 @@
+---
+title: "Public homepage"
+description: "Specification for the JAJA Global Market public homepage, including every section, CMS editability, and sample content labelling requirements."
+sidebarTitle: "Homepage"
+---
+
+The public homepage is the primary marketing entry point for JAJA Global Market. It must present the platform as a premium, trustworthy international marketplace while giving visitors clear paths to browse services, register, or contact support. All content must be database-driven so that marketing and catalog admins can update it without code changes.
+
+## Homepage sections
+
+The homepage must contain the following sections in order, each with a defined purpose and admin-editability via the CMS:
+
+| Section | Purpose | CMS editable |
+| --- | --- | --- |
+| Logo and responsive navigation | Brand identity and top-level navigation (home, services, how it works, FAQs, contact, login, register) | Logo and nav links |
+| Hero section | Primary value proposition, headline, subheadline, and main call-to-action buttons | Headline, subheadline, background, CTAs |
+| Promotional banners | Time-sensitive offers, new service announcements, or seasonal campaigns | Banner images, text, links, display dates |
+| Service search | Global search bar for services, countries, or dialing codes | Search configuration, placeholder text |
+| Popular categories | Quick-access grid of the most browsed service categories | Category selection, order, images |
+| Virtual number marketplace preview | Teaser of available countries, providers, and pricing for virtual numbers | Featured countries, preview count, pricing display rules |
+| Social media marketing services | Preview of supported platforms and marketing service types | Featured platforms, service highlights |
+| Featured services | Hand-curated or algorithmically selected services promoted on the homepage | Service selection, display order, badge text |
+| Country selector | Dropdown or grid for visitors to filter or preview services by country | Supported countries list, default selection |
+| Currency selector | Display prices in the visitor's preferred currency | Enabled currencies, default currency, exchange display rules |
+| Special offers | Discounted packages, limited-time pricing, or bundle deals | Offer details, validity periods, terms |
+| How It Works | Step-by-step explanation of registering, browsing, paying, and receiving services | Step titles, descriptions, icons |
+| Testimonials | Customer quotes and ratings to build trust | **Must be labelled as sample content until genuine reviews exist** |
+| FAQs | Frequently asked questions with collapsible answers | Questions, answers, categories, display order |
+| Customer support and contact | Contact methods, support hours, and links to the ticket system | Contact info, hours, links |
+| Login and registration buttons | Prominent access points for the customer portal | Button text, destination URLs |
+| Professional footer | Policies (terms, privacy, refund), contact information, social links, and copyright | All footer content, links, policy pages |
+
+## CMS editability requirements
+
+Admins must be able to edit the following homepage content through the admin CMS without deploying code:
+
+- Website logo
+- Homepage banners (images, text, links, scheduling)
+- Homepage text (headlines, descriptions, CTAs)
+- Service descriptions and product images
+- Service prices and markups
+- Supported countries and currencies
+- Promotions, coupons, and special offers
+- FAQs and contact information
+- Terms and conditions, privacy policy, and refund policy pages
+- Notifications and announcements
+
+All CMS changes must appear dynamically on the public site after saving. Homepage content must be served from the database, not hardcoded in the frontend.
+
+## Sample content labelling
+
+<Warning>
+  Testimonials, reviews, and any social-proof content must be clearly labelled as sample content until genuine customer reviews exist. The label must be visible and not hidden behind tooltips or fine print.
+</Warning>
+
+The platform must not:
+
+- Display fabricated customer names or fake ratings
+- Present sample testimonials without the required label
+- Generate synthetic review counts or star averages
+- Use placeholder review data in production-visible pages
+
+## Technical requirements
+
+- The homepage must load with clear loading states for CMS-driven sections
+- All images must be served via the platform's storage layer with optimisation
+- Navigation must collapse into a mobile hamburger menu on small screens
+- Hero and banner images must be responsive and serve appropriate sizes per device
+- Search must be functional and return results from the live product catalog
+- Country and currency selectors must persist the visitor's choice for the session
+
+## Related pages
+
+- For admin CMS capabilities, see [Content management](/admin/content-management)
+- For customer authentication and registration flows, see [Authentication](/customer/authentication)
+- For the overall design direction and brand colours, see [Design system](/overview/design-system)

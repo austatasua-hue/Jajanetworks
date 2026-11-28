@@ -1,0 +1,102 @@
+---
+title: "Deployment"
+description: "Required deliverables, environment variables, migration workflow and launch gate checklist before enabling live services."
+---
+
+The platform must ship with clear deployment instructions, environment variable documentation and database migration instructions so that the development team or DevOps engineer can deploy it reliably to Vercel or a compatible hosting environment.
+
+## Required deliverables
+
+The following documents and assets must be included in the project repository:
+
+1. Deployment instructions: step-by-step guide to build and deploy the application.
+2. Environment variable documentation: a complete list of required variables, their purpose and which are public versus secret.
+3. Database migration instructions: how to run migrations, rollback procedures and seeding commands.
+4. Dependency manifest: package manager lockfile and engine requirements.
+5. Build verification: a command or CI step that confirms the build succeeds before deployment.
+
+## Environment variables
+
+The platform requires environment variables for the frontend build, backend functions and server secrets. The table below lists illustrative placeholder names. These are clearly labelled as placeholders; the implementation team must define final names during setup.
+
+### Public frontend variables
+
+These are embedded in the frontend bundle at build time and must not contain secrets.
+
+| Placeholder name | Purpose | Example value |
+| --- | --- | --- |
+| VITE_SUPABASE_URL | Supabase project URL | [https://project-id.supabase.co](https://project-id.supabase.co) |
+| VITE_SUPABASE_ANON_KEY | Supabase anonymous client key | eyJhbGciOiJIUzI... |
+| VITE_APP_BASE_URL | Public base URL of the deployed app | [https://jajamarket.example.com](https://jajamarket.example.com) |
+
+### Server-only secrets
+
+These must never be exposed to the frontend, browser, logs or version control in plain text.
+
+| Placeholder name | Purpose | Storage |
+| --- | --- | --- |
+| SUPABASE_SERVICE_ROLE_KEY | Supabase service role for admin backend actions | Server environment or secrets manager |
+| PAYSTACK_SECRET_KEY | Paystack API secret for server calls | Server environment or secrets manager |
+| PAYSTACK_WEBHOOK_SECRET | Paystack webhook signature verification | Server environment or secrets manager |
+| FLUTTERWAVE_SECRET_KEY | Flutterwave API secret for server calls | Server environment or secrets manager |
+| FLUTTERWAVE_WEBHOOK_SECRET | Flutterwave webhook signature verification | Server environment or secrets manager |
+| STRIPE_SECRET_KEY | Stripe API secret for server calls | Server environment or secrets manager |
+| STRIPE_WEBHOOK_SECRET | Stripe webhook endpoint secret | Server environment or secrets manager |
+| SMS_PROVIDER_API_KEY | Primary virtual number provider API key | Server environment or secrets manager |
+| SMS_PROVIDER_BACKUP_KEY | Backup virtual number provider API key | Server environment or secrets manager |
+| JWT_SECRET | Secret for signing custom tokens if used | Server environment or secrets manager |
+| ENCRYPTION_KEY | Key for encrypting sensitive database fields | Server environment or secrets manager |
+
+<Warning>
+  Never commit secret keys to version control. Use your hosting provider's secrets manager, environment configuration or encrypted files. Exposing a service role key or payment secret key compromises all customer data and financial security.
+</Warning>
+
+## Migration workflow
+
+<Steps>
+  <Step title="Prepare the environment">
+    Ensure the target environment has the required Node.js version, PostgreSQL database access and all server-only secrets configured.
+  </Step>
+  <Step title="Run migrations">
+    Execute the migration command to apply version-controlled SQL migrations in order. Each migration must be timestamped or sequenced so they run predictably.
+  </Step>
+  <Step title="Verify schema">
+    Confirm that all tables, indexes, constraints and row-level security policies are in place by inspecting the database schema or running a verification script.
+  </Step>
+  <Step title="Seed test data (optional)">
+    If deploying to a staging or test environment, run seed scripts to create test accounts, test provider credentials and sample CMS content.
+  </Step>
+  <Step title="Deploy application">
+    Build the frontend and deploy the application together with serverless functions or backend services to the hosting environment.
+  </Step>
+  <Step title="Smoke test">
+    Perform a smoke test on the deployed application: load the homepage, register a test account, verify the dashboard and confirm the admin portal loads.
+  </Step>
+</Steps>
+
+## Rollback procedure
+
+The migration instructions must include a rollback procedure:
+
+- Each migration file should have a corresponding down migration that reverses its changes.
+- Rollback must be tested in a non-production environment before it is needed.
+- Database backups must be taken before applying migrations in production.
+
+## Launch gate checklist
+
+Before enabling live payments, real provider fulfillment and public customer access, the following must be true:
+
+- [ ] All tests from [/launch/testing-checklist](/launch/testing-checklist) are passed and documented.
+- [ ] Payment providers are configured with sandbox credentials only; live credentials are not yet in use.
+- [ ] The test-mode environment has passed all 17 financial scenarios (see [/launch/test-mode](/launch/test-mode)).
+- [ ] All environment variables are configured, with secrets stored securely and public variables verified.
+- [ ] Database migrations have run successfully in the target environment.
+- [ ] Row-level security policies are active and verified.
+- [ ] Admin roles and permissions are configured with appropriate separation of duties.
+- [ ] Required policies (privacy, terms, refunds, acceptable use) are published and linked.
+- [ ] A final security review confirms no secrets are exposed in the frontend bundle.
+- [ ] Provider integrations display test-mode labels where sandbox data is shown.
+- [ ] Backup and recovery procedures are documented and tested.
+- [ ] A go-live date and rollback plan are agreed with the business owner.
+
+Only after all items are confirmed may live credentials be swapped in and live services activated.

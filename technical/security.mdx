@@ -1,0 +1,86 @@
+---
+title: "Security and compliance"
+description: "Security controls grouped by domain, compliance obligations and required policies for the platform."
+---
+
+The platform must implement layered security controls across identity, data access, application logic, financial operations and operational processes. These controls protect customer data, financial records and admin functions from unauthorized access, tampering and abuse.
+
+## Identity controls
+
+| Control | Requirement |
+| --- | --- |
+| Secure password hashing | Passwords must be hashed using a strong, salted algorithm; never stored in plain text |
+| Authentication | Supabase Auth or equivalent with secure session tokens |
+| Two-factor authentication | Optional 2FA for customer accounts; required for admin accounts where feasible |
+| Session management | Secure sessions with expiration, invalidation on logout and suspicious activity detection |
+| Login history | Customers must be able to view recent login activity |
+| Account security controls | Password change alerts, suspicious login notifications, optional account lockout |
+
+## Data access controls
+
+| Control | Requirement |
+| --- | --- |
+| Row-level security | Database policies must restrict customers to their own records; no frontend filtering as security |
+| RBAC | Role-based access control for admin portal; permissions enforced server-side |
+| Separation of duties | Sensitive financial actions require distinct roles; one person must not approve their own transactions |
+| Admin action logging | Every privileged admin operation logged with who, what, when and before/after values |
+
+## Application controls
+
+| Control | Requirement |
+| --- | --- |
+| Rate limiting | API and authentication endpoints must enforce rate limits |
+| Server-side validation | All inputs validated server-side; never trust client-submitted data alone |
+| Input sanitization | Protection against injection attacks in all user inputs |
+| CSRF protection | Cross-site request forgery protection where applicable |
+| SQL injection protection | Parameterized queries or ORM usage required for all database access |
+| XSS protection | Output encoding and content security policies to prevent cross-site scripting |
+| Secure HTTP headers | Headers such as HSTS, X-Frame-Options, X-Content-Type-Options configured |
+
+## Financial controls
+
+| Control | Requirement |
+| --- | --- |
+| Server-side financial ops | All balance changes, ledger postings and refunds execute server-side |
+| Webhook verification | All provider webhooks verified by signature before processing |
+| Audit logging | Complete audit trail for every financial transaction and balance adjustment |
+| Secret management | API keys, provider credentials and payment secrets stored server-side only |
+| Atomic transactions | Database transactions must be atomic for ledger postings |
+| Idempotency | Duplicate provider notifications must not create duplicate financial records |
+
+## Operational controls
+
+| Control | Requirement |
+| --- | --- |
+| Backup and recovery | Regular database backups with tested recovery procedures |
+| Session expiration | Sessions must expire after a defined period of inactivity |
+| Privacy policy | A published privacy policy must be available on the site |
+| Terms and conditions | Published terms governing use of the platform |
+| Refund policy | Published refund policy must be available and referenced at checkout |
+| Provider compliance checks | Providers must be vetted for compliance with applicable regulations in target markets |
+
+## Compliance obligations
+
+Before launching financial services, virtual number services and social media marketing services, the platform must assess applicable obligations in each target jurisdiction. Areas to review include:
+
+- Payment and money services regulations.
+- Consumer protection laws.
+- Telecommunications regulations for virtual numbers.
+- Data privacy and protection requirements.
+- Know Your Customer (KYC) and Anti-Money Laundering (AML) rules where triggered by transaction volumes or local law.
+
+<Warning>
+  The platform must not claim to be a licensed bank, payment institution or regulated financial service. All financial and number services must be operated in compliance with local laws, and the platform must obtain required registrations or licenses before offering regulated services in any jurisdiction.
+</Warning>
+
+## Required policies
+
+The following policies must be published and kept up to date:
+
+1. Privacy policy: how customer data is collected, used, stored and shared.
+2. Terms and conditions: rules for using the platform, account termination and dispute resolution.
+3. Refund policy: conditions under which deposits, orders and rentals may be refunded.
+4. Acceptable use policy: prohibited activities including fake engagement, unauthorized access and illegal use of virtual numbers.
+5. Cookie policy: if applicable, how cookies and tracking are used.
+
+These policies must be editable by authorized admins through the CMS without code changes, and linked from the footer and checkout flows.

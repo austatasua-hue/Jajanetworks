@@ -1,0 +1,105 @@
+---
+title: "Orders"
+description: "Order lifecycle requirements, including fields, statuses, status transitions, customer tracking, admin actions, and activity logging."
+sidebarTitle: "Orders"
+---
+
+The platform must manage every purchase through a structured order system. Each order receives a unique reference, tracks payment and fulfillment status independently, and maintains a complete activity log of all status changes and administrative actions.
+
+## Order fields
+
+The system must record the following fields for every order:
+
+| Field | Required | Description |
+| --- | --- | --- |
+| Unique order reference | Yes | Human-readable identifier displayed to the customer and admins |
+| Customer | Yes | The user who placed the order |
+| Product or service | Yes | The item being purchased |
+| Category | Yes | Service category or product type |
+| Country | Yes | Applicable country for virtual number or regional services |
+| Provider | Yes | Fulfillment provider or service vendor |
+| Quantity | Yes | Number of units ordered |
+| Unit price | Yes | Price per unit at time of purchase |
+| Total price | Yes | Quantity multiplied by unit price |
+| Creation date | Yes | Timestamp when the order was created |
+| Payment status | Yes | Current state of payment for this order |
+| Fulfillment status | Yes | Current state of service or product delivery |
+
+## Order statuses
+
+Orders must progress through the following statuses. Each status change must be recorded in the order activity log with a timestamp and the actor who initiated the change.
+
+| Status | Description |
+| --- | --- |
+| Pending Payment | Order created but payment not yet completed |
+| Paid | Payment successfully confirmed |
+| Processing | Order is being prepared or assigned for fulfillment |
+| Awaiting Fulfillment | Order ready and waiting for provider delivery |
+| Completed | Order fully delivered and confirmed |
+| Cancelled | Order cancelled before payment or fulfillment |
+| Refunded | Payment refunded after successful completion or paid status |
+| Failed | Payment failed or fulfillment could not be completed |
+
+## Status transitions
+
+The following diagram shows permitted status transitions. Transitions outside these paths must be blocked by server-side validation.
+
+```mermaid
+flowchart TD
+    A[Pending Payment] -->|Payment confirmed| B[Paid]
+    A -->|Payment fails| C[Failed]
+    A -->|Customer or admin cancels| D[Cancelled]
+    B -->|Fulfillment begins| E[Processing]
+    E -->|Ready for delivery| F[Awaiting Fulfillment]
+    E -->|Instant or auto-fulfilled| G[Completed]
+    F -->|Delivered| G
+    F -->|Provider failure| C
+    B -->|Refund issued| H[Refunded]
+    G -->|Refund issued| H
+```
+
+Key transition rules:
+
+- Pending Payment can transition to Paid, Cancelled, or Failed only
+- Paid can transition to Processing or Refunded only
+- Processing can transition to Awaiting Fulfillment or Completed only
+- Awaiting Fulfillment can transition to Completed or Failed only
+- Completed and Paid can both transition to Refunded
+- Cancelled and Failed are terminal statuses (no further transitions)
+
+## Customer tracking
+
+Customers must be able to perform the following actions from the customer dashboard:
+
+- View a list of all orders with current status
+- Open an individual order to see full details
+- Track payment and fulfillment status in real time
+- View the order activity log showing each status change
+- Reorder previously purchased services where availability permits
+- Access related support tickets from the order detail page
+
+## Administrative actions
+
+Authorized administrators must be able to perform the following actions subject to role-based access control:
+
+- Review all orders in the system
+- Update fulfillment status based on provider feedback
+- Assign orders to specific providers or fulfillment agents
+- Manage order exceptions and failures
+- Process refund requests and transition orders to Refunded status
+- Add internal notes to the order activity log
+
+Every important status change and administrative action must be recorded in the order activity log with a timestamp, the previous status, the new status, and the identity of the actor who performed the action.
+
+## Activity log
+
+The order activity log must store the following for every entry:
+
+- Timestamp
+- Actor (customer, admin username, or system)
+- Action type (status change, note, refund, assignment)
+- Previous status (where applicable)
+- New status (where applicable)
+- Description or note
+
+Customers must be able to view a filtered version of the activity log showing only status changes and public notes. Admins must be able to view the complete log including internal notes and system events.

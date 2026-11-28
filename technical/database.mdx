@@ -1,0 +1,162 @@
+---
+title: "Database schema"
+description: "Required tables grouped by domain, design rules for keys, constraints, RLS, and an illustrative SQL example for core tables and policies."
+---
+
+The JAJA Global Market platform must use PostgreSQL as the primary database. The schema must be version-controlled through migrations, enforce data integrity with keys and constraints, and protect customer privacy through row-level security. Customers must never access another customer's private records, and no frontend filtering may substitute for server-side authorization.
+
+## Tables by domain
+
+The following tables are required. Each table must have a primary key, appropriate foreign keys, unique constraints, indexes, timestamps, and soft deletion where appropriate.
+
+### Identity and access
+
+| Table | One-line purpose |
+| --- | --- |
+| profiles | Customer profile data linked to the auth identity, including name, country, currency, and verification status. |
+| users | Auth system user references, session linkage, and account status. |
+| roles | Admin and staff role definitions. |
+| permissions | Granular permission definitions mapped to modules and operations. |
+| user_roles | Junction table linking users to their assigned roles. |
+| user_sessions | Active and historical sessions for login tracking and security monitoring. |
+
+### Catalog
+
+| Table | One-line purpose |
+| --- | --- |
+| products | Marketplace product and service listings with titles, descriptions, images, and availability. |
+| categories | Service and product categories with hierarchy and display metadata. |
+| providers | Third-party provider configurations including names, endpoints, status, and routing rules. |
+| provider_credentials | Encrypted provider API credentials stored server-side only. |
+
+### Numbers and rentals
+
+| Table | One-line purpose |
+| --- | --- |
+| countries | Supported countries with dialing codes, flags, regional settings, and provider mappings. |
+| currencies | Supported currencies with formatting rules and optional exchange rate data. |
+| number_inventory | Virtual number inventory with availability, pricing, provider linkage, and country mapping. |
+| rentals | Customer number rentals with duration, expiry, status, and renewal tracking. |
+
+### Orders
+
+| Table | One-line purpose |
+| --- | --- |
+| orders | Customer orders with unique references, totals, payment status, and fulfillment status. |
+| order_items | Line items for each order linking products, quantities, unit prices, and country/provider details. |
+
+### Finance
+
+| Table | One-line purpose |
+| --- | --- |
+| wallets | Customer wallet headers with available and pending balances. |
+| ledger_accounts | Chart of accounts for the double-entry ledger. |
+| ledger_transactions | Journal transaction headers grouping related debit and credit entries. |
+| ledger_entries | Individual debit and credit line items balancing per journal transaction. |
+| transactions | Customer-facing transaction records with references, statuses, and audit linkage. |
+| deposits | Customer deposit requests with provider references, amounts, and confirmation status. |
+| refunds | Refund records with authorization, amounts, and linked original payments. |
+| withdrawals | Withdrawal requests if enabled and legally supported, with status and audit history. |
+| internal_transfers | Internal transfers between accounts if enabled, with sender, recipient, and atomic settlement. |
+| payments | Payment provider transaction records with references, signatures, and reconciliation status. |
+| reconciliation_records | Reconciliation sessions matching provider statements to platform transactions. |
+| financial_audit_logs | Immutable financial audit entries for balance changes and adjustments. |
+
+### Support and notifications
+
+| Table | One-line purpose |
+| --- | --- |
+| support_tickets | Customer support tickets with category, priority, status, and assignment. |
+| support_messages | Threaded messages and internal notes linked to support tickets. |
+| notifications | In-app, email, and push notification records with delivery status and preferences. |
+
+### CMS
+
+| Table | One-line purpose |
+| --- | --- |
+| cms_pages | Editable page content blocks including text, layout, and publish status. |
+| cms_banners | Homepage and promotional banner assets with scheduling and targeting. |
+| coupons | Coupon codes with limits, expiry, eligibility rules, and usage tracking. |
+| referrals | Referral program records with referrer, referee, reward status, and validation. |
+
+### Audit and system
+
+| Table | One-line purpose |
+| --- | --- |
+| audit_logs | Immutable administrative and system action logs with actor, action, and record context. |
+| webhook_events | Received webhook payloads with signature verification status and processing result. |
+
+## Design rules
+
+- Every table must have a primary key. Prefer UUIDs or bigserial depending on the table scale and sharding needs.
+- Foreign keys must enforce referential integrity with ON DELETE and ON UPDATE rules appropriate to the domain. Protect historical tables with RESTRICT or NO ACTION.
+- Unique constraints must prevent duplicate user emails, order references, transaction references, payment provider references, and coupon codes.
+- Indexes must be created on foreign keys, lookup fields, status filters, and frequently queried columns.
+- Timestamps must include created_at and updated_at on every table. Use database defaults and trigger-managed updates where appropriate.
+- Soft deletion must be implemented with a deleted_at timestamp or is_active flag where business rules require preserving history, such as customers, orders, rentals, and financial records.
+- Migrations must be version-controlled, reversible where possible, and documented with purpose and dependencies.
+
+## Row-level security
+
+Row-level security must be enabled on all tables holding customer-private data. Policies must use the authenticated user identity from the secure session and must never trust client-supplied identifiers alone.
+
+- Customers must read and write only their own profiles, wallets, transactions, orders, rentals, support tickets, and notifications.
+- Admins must access records according to their role and module permissions, enforced by server-side checks in addition to RLS.
+- Financial ledger entries and audit logs must be append-only and readable only by Finance Admins and Super Admins.
+- Provider credentials must be readable only by server-side functions, never by any client role.
+
+## Illustrative SQL example
+
+The following is an illustrative example for a few core tables and an RLS policy. It is not the full production schema.
+
+```sql
+-- Profiles: one per authenticated user
+create table profiles (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null unique references auth.users(id) on delete cascade,
+  full_name text not null,
+  email text not null unique,
+  country_code text references countries(code),
+  currency_code text references currencies(code),
+  verification_status text not null default 'unverified',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+
+-- Wallets: one per customer
+create table wallets (
+  id uuid primary key default gen_random_uuid(),
+  profile_id uuid not null unique references profiles(id) on delete restrict,
+  available_balance numeric(19,4) not null default 0,
+  pending_balance numeric(19,4) not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Ledger transactions: immutable journal headers
+create table ledger_transactions (
+  id uuid primary key default gen_random_uuid(),
+  reference text not null unique,
+  description text not null,
+  posted_at timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+
+-- Ledger entries: debit and credit lines that must balance
+create table ledger_entries (
+  id uuid primary key default gen_random_uuid(),
+  ledger_transaction_id uuid not null references ledger_transactions(id) on delete restrict,
+  ledger_account_id uuid not null references ledger_accounts(id) on delete restrict,
+  entry_type text not null check (entry_type in ('debit', 'credit')),
+  amount numeric(19,4) not null check (amount >= 0),
+  created_at timestamptz not null default now()
+);
+
+-- RLS: customers can only see their own profile
+create policy "Users can view own profile"
+  on profiles
+  for select
+  to authenticated
+  using (user_id = auth.uid());
+```

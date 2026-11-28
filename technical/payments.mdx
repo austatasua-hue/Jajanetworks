@@ -1,0 +1,138 @@
+---
+title: "Payment gateway integration"
+description: "Provider options, deposit flow, webhook handling, sandbox-first rules and live activation guardrails for platform payments."
+---
+
+The platform must use an extensible payment architecture that allows admins to configure approved providers per market. All payment handling must be server-side, with verified confirmation before any wallet credit or ledger posting.
+
+## Provider options and capabilities
+
+Admins must be able to configure the following providers where supported. The platform starts with sandbox credentials for each.
+
+| Provider | Regions | Capabilities |
+| --- | --- | --- |
+| Paystack | Africa-focused markets | Payment initiation, verification, webhooks, refunds |
+| Flutterwave | Multi-currency African and global | Payment initiation, verification, webhooks, refunds |
+| Stripe | Global where supported | Payment initiation, verification, webhooks, refunds |
+
+Admins may add other approved providers through the provider integrations framework (see [/technical/provider-integrations](/technical/provider-integrations)).
+
+Core capabilities the platform must support:
+
+- Payment initiation via provider checkout or hosted page.
+- Server-to-server payment verification.
+- Webhook processing with signature verification.
+- Deposit confirmation tied to wallet credit.
+- Unique payment references per transaction.
+- Refund request initiation.
+- Failed payment handling with clear customer messaging.
+- Daily reconciliation between provider reports and ledger.
+- Provider status monitoring for uptime and error rates.
+
+## Deposit flow
+
+<Steps>
+  <Step title="Customer initiates deposit">
+    Customer enters amount and selects payment method on the frontend.
+  </Step>
+  <Step title="Frontend sends request to backend">
+    The frontend calls the backend deposit API. The backend validates the amount, creates a deposit record in Initiated status and returns a unique reference.
+  </Step>
+  <Step title="Backend requests provider payment">
+    The backend calls the chosen provider's API with the reference and amount. Provider credentials are stored server-side only.
+  </Step>
+  <Step title="Customer completes payment">
+    Customer completes payment on the provider's secure checkout or hosted page.
+  </Step>
+  <Step title="Provider sends webhook">
+    The provider sends a server-to-server webhook to the platform's webhook endpoint.
+  </Step>
+  <Step title="Backend verifies webhook signature">
+    The backend verifies the webhook signature using the provider's secret key before any state change.
+  </Step>
+  <Step title="Idempotency check">
+    The backend checks webhook_events to prevent duplicate processing of the same provider notification.
+  </Step>
+  <Step title="Server verifies payment status">
+    The backend independently queries the provider's verification API to confirm the payment status.
+  </Step>
+  <Step title="Wallet credited and ledger posted">
+    Only after signature-verified and server-verified confirmation is the wallet credited and the double-entry ledger posted.
+  </Step>
+  <Step title="Customer notified">
+    The customer receives a deposit confirmation notification. The deposit status moves to Successful.
+  </Step>
+</Steps>
+
+## Deposit flow sequence diagram
+
+```mermaid
+sequenceDiagram
+  participant C as Customer
+  participant FE as Frontend
+  participant BE as Backend
+  participant PR as Provider
+  participant WH as Webhook handler
+  C->>FE: Enter deposit amount and method
+  FE->>BE: POST /deposits (amount, provider)
+  BE->>BE: Create deposit record (Initiated, unique reference)
+  BE->>PR: Initiate payment with reference
+  PR-->>BE: Payment URL / token
+  BE-->>FE: Return payment URL
+  FE-->>C: Redirect to provider checkout
+  C->>PR: Complete payment
+  PR->>WH: POST webhook (reference, status, signature)
+  WH->>BE: Forward to backend handler
+  BE->>BE: Verify webhook signature
+  BE->>BE: Check webhook_events for duplicate
+  BE->>PR: Verify payment status server-to-server
+  PR-->>BE: Confirm Successful
+  BE->>BE: Credit wallet + post ledger entries
+  BE->>BE: Update deposit to Successful
+  BE-->>FE: Deposit confirmed
+  FE-->>C: Show success + updated balance
+```
+
+## Idempotency and duplicate prevention
+
+The platform must use the webhook_events table to record every received provider notification. Before processing any webhook:
+
+1. Check if the event has already been processed using provider event ID or a composite hash.
+2. If already processed, return success without changing state.
+3. If new, insert the event record and process the payment atomically.
+
+This prevents duplicate payment notifications from crediting a wallet multiple times.
+
+## No card data storage
+
+The platform must never store card numbers, CVV codes or other sensitive payment credentials. Only provider tokens, references and transaction IDs may be stored. Provider checkout pages must handle all card entry.
+
+## Sandbox-first rule
+
+All payment integrations must begin with sandbox or test credentials. Live credentials must not be used until the following are complete:
+
+- Sandbox end-to-end flow verified.
+- All 17 test-mode financial scenarios passed (see [/launch/test-mode](/launch/test-mode)).
+- Webhook signature verification tested.
+- Duplicate and idempotency handling confirmed.
+- Provider approvals obtained where required.
+- Legal, compliance and security reviews completed.
+
+<Warning>
+  Do not activate live payments until provider approvals, compliance checks and security reviews are complete. Live activation without these steps violates the platform's financial and legal guardrails.
+</Warning>
+
+## Live activation checklist
+
+Before switching from sandbox to live payments, the following must be true:
+
+- [ ] Provider sandbox end-to-end tests passed.
+- [ ] Webhook signature verification active and tested.
+- [ ] Idempotency and duplicate prevention confirmed.
+- [ ] All 17 test-mode scenarios passed (see [/launch/test-mode](/launch/test-mode)).
+- [ ] Provider production account approved and configured.
+- [ ] Legal compliance review completed for target jurisdictions.
+- [ ] Security review and penetration testing completed.
+- [ ] Daily reconciliation process tested.
+- [ ] Refund flow verified in sandbox.
+- [ ] Finance admin roles and permissions configured.

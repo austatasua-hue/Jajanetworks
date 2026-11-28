@@ -1,0 +1,88 @@
+---
+title: "Number rentals"
+description: "Requirements for the virtual number rental lifecycle, status transitions, admin controls, and test-mode labelling for simulated inventory."
+sidebarTitle: "Rentals"
+---
+
+The rentals system must manage the complete lifecycle of a virtual number rental, from browsing available inventory through expiry or cancellation. Every rental must track a defined status, and administrators must manage availability, pricing, and renewal rules.
+
+## Rental features
+
+Customers must be able to:
+
+- View available inventory filtered by country.
+- Select a rental duration and confirm pricing.
+- Complete checkout and receive an active rental.
+- Submit renewal requests or choose renewal options before expiry.
+- Receive expiry notifications.
+- View active rentals in the dashboard.
+- Submit cancellation requests.
+- Browse rental history.
+- Track rental status continuously.
+
+Admins manage rental periods, provider availability and connections, prices, and renewal rules.
+
+## Rental statuses
+
+Each rental must exist in exactly one of the following statuses at any time:
+
+| Status | Meaning |
+| --- | --- |
+| Available | Number is in inventory and not yet reserved |
+| Reserved | Number is held during checkout pending payment |
+| Active | Rental is paid and currently active |
+| Expiring | Rental is nearing expiration and eligible for renewal |
+| Expired | Rental period has ended with no renewal |
+| Cancelled | Rental was cancelled by customer or admin after appropriate checks |
+| Failed | Rental could not be activated due to payment or provider failure |
+
+## Rental lifecycle state transitions
+
+The following state diagram defines the permitted transitions between rental statuses.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Available
+    Available --> Reserved : customer selects and checks out
+    Reserved --> Active : payment confirmed
+    Reserved --> Failed : payment or provider failure
+    Reserved --> Cancelled : customer cancels before activation
+    Active --> Expiring : approaching expiry
+    Expiring --> Active : renewal confirmed
+    Expiring --> Expired : no renewal
+    Active --> Cancelled : customer or admin cancels
+    Failed --> [*]
+    Expired --> [*]
+    Cancelled --> [*]
+```
+
+## Admin controls
+
+Administrators must be able to:
+
+- Manage rental periods and default durations.
+- Configure provider availability and connections.
+- Set and update prices.
+- Define renewal rules, including whether renewals are permitted and any maximum extension.
+- Review and approve or reject cancellation requests.
+- View and filter rentals by status, country, and provider.
+
+## Test-mode labelling
+
+When provider integrations are running in test mode or using simulated responses, all related rentals, inventory, and transactions must be clearly labelled as test mode. Customers must not be able to mistake a test-mode rental for a live service.
+
+<Warning>
+  Never represent test accounts or test-mode rentals as real financial accounts or live phone services.
+</Warning>
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Virtual numbers and SMS" icon="globe" href="/customer/virtual-numbers">
+    Browse, search, and purchase virtual numbers.
+  </Card>
+
+  <Card title="Customer orders" icon="shopping-cart" href="/customer/orders">
+    Order references, payment status, and fulfillment tracking.
+  </Card>
+</CardGroup>

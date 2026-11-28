@@ -1,0 +1,68 @@
+---
+title: "Roles and permissions"
+description: "The six admin roles, their responsibilities, and a permission matrix with server-side enforcement and audit logging for the JAJA Global Market admin portal."
+---
+
+The JAJA Global Market admin portal must implement backend role-based access control with six defined roles. No role may bypass server-side authorization, and every privileged operation must be logged. The platform must enforce separation of duties for financial activities so that the person initiating a sensitive financial action cannot be the same person who approves it.
+
+## Roles and responsibilities
+
+The platform must define and enforce the following six roles.
+
+| Role | Core responsibilities |
+| --- | --- |
+| Super Admin | Full system control including user and staff management, system settings, financial oversight, and provider configuration. Access to all 30 admin modules and all record operations. |
+| Finance Admin | Deposits, payment records, refund requests, financial reports, reconciliation, and ledger review. May initiate or review financial actions depending on separation of duties. |
+| Support Admin | Customer support, tickets, customer assistance, and order inquiries. Primarily read and status-update access to customer and support data. |
+| Catalog Admin | Products, services, countries, pricing, and categories. Manages marketplace inventory, platforms, and service metadata. |
+| Fulfillment Admin | Order processing, provider assignments, fulfillment updates, and rental management. Status updates on orders and rentals, provider coordination. |
+| Marketing Admin | Homepage banners, promotions, coupons, campaigns, and CMS content. Manages public-facing content and marketing settings. |
+
+## Permission matrix
+
+The following matrix maps roles to module areas. Super Admin has full access to all modules. Other roles have access aligned strictly with their responsibilities. Access must be enforced server-side, not by UI hiding alone.
+
+| Module area | Modules | Super Admin | Finance Admin | Support Admin | Catalog Admin | Fulfillment Admin | Marketing Admin |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Overview and customers | 1 Business Overview, 2 Customer Management | Full | Read | Read | Read | Read | Read |
+| Staff | 3 Staff Management | Full | None | None | None | None | None |
+| Catalog | 4 Products, 5 Service Categories, 6 Countries, 7 Currencies | Full | None | None | Full | Read | None |
+| Numbers and rentals | 8 Virtual Number (SMS) Providers, 9 Number Inventory, 10 Rental Management | Full | None | None | Read | Full | None |
+| Social media | 11 Social Media Services | Full | None | None | Full | Read | None |
+| Orders | 12 Order Management | Full | None | Read/Update | None | Full | None |
+| Finance | 13 Wallet Management, 14 Deposits, 15 Payments, 16 Refunds, 17 Financial Ledger, 18 Transaction Reconciliation | Full | Full | None | None | None | None |
+| Support | 19 Support Tickets | Full | None | Full | None | None | None |
+| Marketing | 20 Promotions, 21 Coupons, 22 Referrals, 23 Homepage CMS, 24 Notifications | Full | None | None | None | None | Full |
+| Reports and analytics | 25 Reports, 26 Analytics | Full | Read | Read | Read | Read | Read |
+| Providers | 27 Provider Integrations | Full | None | None | None | None | None |
+| Settings and audit | 28 Website Settings, 29 Audit Logs, 30 Security Monitoring | Full | Read (29, 30) | Read (29, 30) | Read (29, 30) | Read (29, 30) | Read (29, 30) |
+
+In the above matrix, "Full" means create, read, update, deactivate, archive, delete where allowed, import, and export. "Read" means search, filter, and view records. "Read/Update" means view and change the status or notes of records within the role scope. "None" means server-side denial of the module.
+
+## Server-side authorization rules
+
+- Every admin API endpoint must check the authenticated admin role against the required permission for that endpoint.
+- The server must reject requests with a 403 response when the role does not match the matrix, regardless of any frontend state.
+- Admin sessions must be validated on every request. Stale or invalid sessions must return 401 and force re-authentication.
+- Role assignments must be stored in the database and loaded server-side per request, not embedded in client tokens or local storage.
+
+## Separation of duties for finance
+
+The platform must enforce separation of duties for all sensitive financial activities. This means the person requesting a refund or balance adjustment must not be the same person who approves it.
+
+- Finance Admins may initiate a refund request or flag a payment for review, but a refund or ledger adjustment must require a second Finance Admin or Super Admin to approve it.
+- Wallet balance adjustments must require two-person authorization: one to request and one to approve.
+- The system must record both the requester and the approver in the financial audit log with timestamps.
+- If a second approver is not configured, the system must log a compliance warning and block the action.
+
+## Audit logging
+
+Every privileged admin operation must be written to the audit log, including:
+
+- The admin identity, role, and session reference:
+- Timestamp in UTC:
+- Action type (create, update, delete, approve, reject, login, logout):
+- Module and record affected, where applicable:
+- Before and after values for financial and status changes, where applicable:
+
+The audit log must be immutable to admin edits. Only the system may append entries. Super Admins may view and export audit logs, but they may not modify or delete them.

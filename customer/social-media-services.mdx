@@ -1,0 +1,101 @@
+---
+title: "Social media services"
+description: "Requirements for the social media services marketplace, including supported platforms, service categories, permitted offerings, and admin management controls."
+sidebarTitle: "Social media"
+---
+
+The platform must provide a complete social media services marketplace where customers can browse, compare, and purchase legitimate marketing and content services across multiple platforms. Every service listing, platform, category, and provider must be manageable by authorized administrators without requiring code changes.
+
+## Supported platforms
+
+Customers must be able to browse and filter services by the following platforms. Admins can add additional platforms through the admin portal.
+
+| Platform | Availability |
+| --- | --- |
+| Facebook | Required |
+| Instagram | Required |
+| TikTok | Required |
+| YouTube | Required |
+| X (Twitter) | Required |
+| LinkedIn | Required |
+| Snapchat | Required |
+| Pinterest | Required |
+| Reddit | Required |
+| Telegram | Required |
+| WhatsApp | Required |
+| Discord | Required |
+| Twitch | Required |
+| Threads | Required |
+| Admin-created platforms | Configurable |
+
+## Service categories
+
+Each service must belong to one of the following categories. Admins can manage which categories are active and assign services accordingly.
+
+| Category | Description |
+| --- | --- |
+| Social media marketing | Promotional campaigns and audience outreach |
+| Content creation | Original text, image, and multimedia content |
+| Graphic design | Visual assets, banners, logos, and branded materials |
+| Video editing | Professional editing and post-production |
+| Profile optimization | Bio, highlight, and profile structure improvement |
+| Account setup | New account creation and initial configuration |
+| Account management | Ongoing posting, engagement, and community management |
+| Advertising assistance | Ad copy, targeting help, and campaign setup |
+| Campaign management | End-to-end planning, execution, and monitoring |
+| Influencer marketing consultation | Strategy and partnership guidance |
+| Analytics and reporting | Performance tracking and insight delivery |
+| Content scheduling | Planned publishing across platforms |
+| Content planning | Editorial calendars and strategy documents |
+| Legitimate audience development | Organic growth tactics compliant with platform rules |
+
+## Required service fields
+
+Administrators must provide the following fields when creating or editing a service. All fields are stored in the database and displayed to customers on the service detail page.
+
+| Field | Required | Description |
+| --- | --- | --- |
+| Title | Yes | Display name of the service |
+| Description | Yes | Detailed explanation of what the service includes |
+| Platform | Yes | The social media platform this service targets |
+| Category | Yes | One of the approved service categories |
+| Pricing | Yes | Service price in the customer's selected currency |
+| Delivery timeframe | Yes | Estimated completion or delivery time |
+| Requirements | Yes | Information the customer must provide to begin |
+| Service provider | Yes | Individual or vendor responsible for fulfillment |
+| Availability | Yes | Whether the service is currently purchasable |
+| Order instructions | Yes | Steps the customer follows after purchase |
+| Refund conditions | Yes | Eligibility and process for requesting a refund |
+
+## Customer experience
+
+Customers must be able to complete the following actions through the social media services storefront:
+
+- Browse services by platform, category, or keyword search
+- View full service details including pricing, delivery time, and requirements
+- Add services to an order and proceed through checkout
+- Track order status from the customer dashboard
+- Receive notifications when order status changes
+- Request refunds according to the stated refund conditions
+
+All order transactions must follow the standard order workflow documented in [Orders](/customer/orders). Payments are processed through the payment architecture described in [Payments](/technical/payments).
+
+## Administrative management
+
+Authorized administrators must be able to perform the following actions through the admin portal, subject to role-based access control:
+
+- Add, edit, and deactivate platforms
+- Create, update, and archive service packages
+- Manage service providers and their associated offerings
+- Set pricing, markups, and availability per service
+- Assign categories and verify compliance before publishing
+- Review customer orders and update fulfillment status
+- Process refund requests according to platform policy
+
+## Prohibited services
+
+<Warning>
+  The platform must never list, facilitate, or complete services that violate social media platform terms of service or applicable law. This includes, but is not limited to, fake followers, fake engagement, unauthorized account access, buying or selling accounts, or any service designed to deceive platform algorithms or users.
+</Warning>
+
+Admins must review every service before it becomes available to customers. Services that do not comply with platform rules or that cannot be fulfilled legitimately must be rejected or removed. The platform must maintain clear terms and conditions, a privacy policy, and a refund policy that protect both customers and the marketplace.

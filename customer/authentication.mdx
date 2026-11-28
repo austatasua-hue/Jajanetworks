@@ -1,0 +1,93 @@
+---
+title: "Authentication and account"
+description: "Customer registration, login, password reset, optional two-factor authentication, session management, and account security requirements."
+sidebarTitle: "Authentication"
+---
+
+The authentication system must give customers a secure way to create an account, verify their identity, recover access, manage their profile, and stay protected while using JAJA Global Market. Every authentication flow must run server-side with proper validation, and all customer routes must be protected so users can access only their own data.
+
+## Registration
+
+The platform must provide a registration form that collects the following required fields:
+
+- Full name
+- Email address
+- Password
+
+After submission, the system must validate inputs server-side, create the account, and send a verification email. Customers must not be able to interact with protected features until their email is verified.
+
+<Steps>
+  <Step title="Enter registration details">
+    The customer fills in full name, email, and password on the registration form.
+  </Step>
+  <Step title="Server-side validation">
+    The backend validates format, uniqueness of email, and password strength before creating the record.
+  </Step>
+  <Step title="Email verification sent">
+    The system sends a verification email with a secure, time-limited link.
+  </Step>
+  <Step title="Verify email">
+    The customer clicks the link to confirm ownership of the address and activate the account.
+  </Step>
+  <Step title="Redirect to dashboard">
+    After verification, the customer is logged in and redirected to their personal dashboard.
+  </Step>
+</Steps>
+
+## Login and logout
+
+Customers can log in with their verified email and password. The system must use secure session management and protect all customer routes from unauthenticated access.
+
+- Login must check credentials server-side and issue a secure session.
+- After successful login, the customer must be redirected to their personal dashboard.
+- Logout must invalidate the session and clear client-side tokens or cookies.
+- All customer routes must require authentication.
+
+## Password reset
+
+The platform must support a forgot-password flow:
+
+1. The customer enters their registered email address.
+2. If the email exists, the system sends a secure, time-limited password-reset link.
+3. The customer follows the link to create a new password.
+4. The new password must meet strength requirements and be stored with secure hashing.
+
+## Optional two-factor authentication
+
+Customers must be able to enable optional two-factor authentication (2FA) from their account security settings. When enabled, the system must require a second verification step (such as a time-based one-time code) in addition to the password during login.
+
+## Verification status and profile management
+
+Each account must maintain a verification status. Customers can update the following profile and preference settings:
+
+- Profile information
+- Country preference
+- Currency preference
+- Security settings
+
+## Account security and session visibility
+
+To support trust and transparency, the platform must provide:
+
+- **Login history:** a view of recent sign-in events for the customer’s own account.
+- **Account activity:** a summary of notable actions, such as profile changes or security setting updates.
+
+## Route protection and data isolation
+
+Every route that displays customer data must enforce authentication and row-level authorization. Customers must access only their own information, transactions, wallet, and orders. The system must reject any request that attempts to access another customer’s private records.
+
+<Warning>
+  Never expose secret keys, session secrets, or password hashes in frontend code. All authentication logic, token validation, and permission checks must run on the server.
+</Warning>
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Customer dashboard" icon="layout-dashboard" href="/customer/dashboard">
+    What the customer sees after logging in.
+  </Card>
+
+  <Card title="Wallet and financial system" icon="wallet" href="/customer/wallet">
+    Managing balances and transaction history.
+  </Card>
+</CardGroup>

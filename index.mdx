@@ -1,20 +1,46 @@
 ---
-title: "Introduction"
-description: "Welcome to your project"
+title: "JAJA Global Market"
+description: "Product and technical specification for JAJA Global Market, an international digital services, virtual numbers and social media marketing marketplace."
 ---
 
-Write a short description of your product here. What it does, who it's for, and what they can accomplish with it.
+JAJA Global Market is Your Global Digital Marketplace: a full-stack platform for buying virtual phone numbers and social media marketing services across multiple countries and platforms. This specification defines what must be built for the public website, the customer portal, the admin portal, and the backend systems that connect them.
 
-<Tip>
-  Ready to make this your own? Start by editing this page. Update your `docs.json` file to customize your site. Then fill out the [Quickstart](/quickstart) page.
-</Tip>
+<Warning>
+  This product specification describes a system that has not been built yet. Do not activate live payments, real provider fulfillment, or production financial transactions until all integrations, compliance requirements and security tests are complete. All test environments must be clearly labelled and never connected to real financial accounts.
+</Warning>
 
-<Card title="Quickstart" icon="rocket" href="/quickstart">
-  This card links to the quickstart page in your project.
-</Card>
-<Card title="Components" icon="puzzle-piece" href="https://mintlify.com/docs/components">
-  Add cards, callouts, steps, tabs, and more to design and structure your pages.
-</Card>
-<Card title="Settings" icon="gear" href="https://mintlify.com/docs/organize/settings">
-  Set your site name, branding, and navigation in the `docs.json` file.
-</Card>
+## What the platform must provide
+
+The platform must consist of four interconnected parts, each with defined responsibilities:
+
+<CardGroup cols={2}>
+  <Card title="Public website" icon="globe" href="/public/homepage">
+    The marketing-facing site with homepage, service previews, search, FAQs, and contact information. Content must come from the database so admins can change banners, promotions, and featured services without code changes.
+  </Card>
+
+  <Card title="Customer portal" icon="user" href="/customer/authentication">
+    The authenticated experience for registered customers: account management, wallet, orders, virtual number rentals, social media services, support tickets, and notifications. All customer data must be protected by authentication and row-level security.
+  </Card>
+
+  <Card title="Admin portal" icon="shield" href="/admin/modules">
+    A completely separate, secure backend portal with role-based access control for managing products, orders, customers, finances, content, providers, and system settings. Never protected by hidden URLs or frontend-only route guards alone.
+  </Card>
+
+  <Card title="Backend and integrations" icon="server" href="/technical/architecture">
+    The server-side layer handling authentication, database, ledger, payments, provider APIs, webhooks, and security enforcement. All financial operations and privileged actions must run server-side with full audit logging.
+  </Card>
+</CardGroup>
+
+## Core principles
+
+The platform must be a complete, interconnected full-stack application. Every important button, form, navigation item, transaction workflow, and admin action must have a defined, tested function. If a third-party provider is not yet connected, the interface must show a clearly labelled configuration or test-mode state. The result must be professional, realistic, scalable, mobile-friendly, and ready for controlled production deployment only after all reviews pass.
+
+## How to use this specification
+
+This document is written for the developers and coding tools who will build JAJA Global Market, and for the business owner who will review progress. Requirements are stated directly: "The platform must...", "Customers can...", "Administrators can...". Each requirement is grounded in the source specification from the business owner. Rationale is included only where it follows directly from the spec.
+
+Use the navigation tabs above to move between the product specification (what the system must do) and the technical specification (how it must be built, secured, and deployed).
+
+## Honesty and compliance guardrails
+
+The platform must never claim to be a licensed bank, payment institution, or regulated financial service. All test-mode states, simulated balances, and sample content must be clearly labelled. The system must not facilitate unauthorized OTP interception, account takeover, fake engagement, account buying or selling, or any activity that violates platform terms of service or applicable law. Compliance obligations in each jurisdiction must be assessed before launch.

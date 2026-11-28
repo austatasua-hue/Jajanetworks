@@ -1,0 +1,73 @@
+---
+title: "Scope and guardrails"
+description: "What must be built, what must not be built, honesty rules about placeholders and test data, prohibited activities, and jurisdiction compliance requirements."
+sidebarTitle: "Scope and guardrails"
+---
+
+This page defines the boundaries of the JAJA Global Market build. It separates required capabilities from out-of-scope work, establishes honesty rules about what is real versus simulated, and lists activities the platform must never facilitate.
+
+## What the platform must build
+
+The platform must be a complete, interconnected full-stack application with the following characteristics:
+
+- A public marketing website with CMS-driven content
+- A customer portal with authentication, wallet, orders, virtual numbers, social media services, support, and notifications
+- An admin portal with role-based access control and 30 defined modules
+- A backend with real database tables, server-side ledger, payment architecture, provider integrations, and security controls
+- Responsive design that works on Android, iPhone, tablets, laptops, and desktops across Chrome, Safari, Firefox, and Edge
+- Test-mode environment with simulated transactions, clearly labelled and isolated from live financial accounts
+
+## What the platform must not claim or present as built
+
+The following rules must apply throughout development and until controlled production deployment is authorised:
+
+<Warning>
+  Never claim a feature is operational when it is a visual placeholder. If a third-party provider is not connected, show a clearly labelled configuration or test-mode state. Do not activate live payments or real fulfillment until integrations, compliance, and security tests are complete.
+</Warning>
+
+- The platform must never display fabricated histories, pretend balances, or fake transaction records. All dashboard figures must come from actual database records.
+- Testimonials must be clearly labelled as sample content until genuine reviews exist.
+- Simulated inventory from unconnected providers must be clearly labelled as test-mode data, never presented as verified live stock.
+- Test-mode transactions must be visually labelled TEST and must never connect to live financial accounts.
+- The platform must never represent test accounts as real bank accounts or imply deposit-taking authority.
+
+## Honesty rules for data and state
+
+| Rule | Requirement |
+| --- | --- |
+| Balances | Wallet balances must come from the server-side ledger only. Customers must never be able to edit balances on the frontend. |
+| Transactions | Transaction history must reflect real database records. Never generate fake histories for demo purposes. |
+| Inventory | Virtual number availability must come from verified provider integrations or clearly labelled test-mode data. |
+| Orders | Order counts, statuses, and totals must reflect actual records. Never fabricate order volumes. |
+| Notifications | Payment confirmations and deposit notifications must not be sent or displayed before authoritative provider verification. |
+
+## Prohibited activities
+
+The platform must be designed and operated to prevent the following:
+
+- **Unauthorized OTP interception**: The system must not facilitate intercepting one-time passwords or security verification messages for account takeover purposes.
+- **Account takeover**: No feature must enable bypassing security verification or taking control of another user's account.
+- **Fake engagement**: No sale of fake followers, fake likes, fake views, or automated engagement. All social media services must comply with platform terms of service.
+- **Account buying and selling**: The marketplace must not function as a place to buy, sell, or transfer ownership of social media accounts.
+- **Unauthorized account access**: No service may involve accessing a customer's social media account without explicit, informed consent and compliance with the platform's terms.
+- **Claiming to be a bank**: The platform must never represent itself as a licensed bank, payment institution, deposit-taking institution, or regulated financial service.
+
+## Social media services compliance
+
+Social media services must be limited to legitimate marketing and content activities including: social media marketing, content creation, graphic design, video editing, profile optimization, account setup, account management, advertising assistance, campaign management, influencer marketing consultation, analytics, reporting, content scheduling, content planning, and legitimate audience development. Any service that violates the terms of service of the underlying platform must be rejected by both automated checks and admin review.
+
+## Jurisdiction and compliance assessment
+
+Before launching financial services, virtual number services, or payment processing in any market, the platform must assess applicable obligations including:
+
+- Payment services regulation and licensing requirements
+- Consumer protection laws
+- Telecommunications and numbering regulations
+- Data privacy and protection requirements
+- Know Your Customer (KYC) and Anti-Money Laundering (AML) obligations
+
+The platform must not launch services in jurisdictions where required approvals are absent. Compliance must be reviewed for each country where customers can purchase virtual numbers or where payment providers operate.
+
+## Testing and deployment guardrails
+
+All 17 test-mode financial scenarios must pass before the system is considered ready for deployment. These include successful deposits, failed deposits, duplicate handling, refunds, transfers, concurrent transactions, reversals, unauthorized attempts, signature verification, webhook timeouts, and rollback detection. Live payment providers must not be connected until sandbox testing, legal review, compliance verification, and security audit are complete.
