@@ -59,10 +59,10 @@ The platform must enforce separation of duties for all sensitive financial activ
 
 Every privileged admin operation must be written to the audit log, including:
 
-- The admin identity, role, and session reference:
-- Timestamp in UTC:
-- Action type (create, update, delete, approve, reject, login, logout):
-- Module and record affected, where applicable:
-- Before and after values for financial and status changes, where applicable:
+- The admin identity, role, and session reference
+- Timestamp in UTC
+- Action type (create, update, delete, approve, reject, login, logout)
+- Module and record affected, where applicable
+- Before and after values for financial and status changes, where applicable
 
 The audit log must be immutable to admin edits. Only the system may append entries. Super Admins may view and export audit logs, but they may not modify or delete them.

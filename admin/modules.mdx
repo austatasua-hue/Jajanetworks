@@ -7,8 +7,8 @@ The JAJA Global Market admin portal must be a completely separate, secure applic
 
 ## Access and session requirements
 
-- Administrators must authenticate through the same secure identity system used for customers, with backend enforcement of role-based access:
-- Every module must return 403 for roles without the required permissions:
+- Administrators must authenticate through the same secure identity system used for customers, with backend enforcement of role-based access.
+- Every module must return 403 for roles without the required permissions.
 - Admin sessions must expire after a configured idle timeout and require re-authentication.
 - All sensitive admin actions must be logged to the audit log with the acting admin identity, timestamp, action type, and affected record.
 
@@ -67,12 +67,12 @@ Modules 4, 5, 6, 7, 8, 9, 11, 20, 21, and 23 must support add and edit as core w
 
 The platform must display a confirmation dialog before any of the following actions:
 
-- Deactivating or deleting any record:
-- Changing a customer wallet balance or posting a ledger adjustment:
-- Processing or authorizing a refund:
-- Cancelling an active order or rental:
-- Removing a number from inventory or reassigning its provider:
-- Changing website settings or homepage CMS content:
-- Deleting or modifying staff roles and permissions:
+- Deactivating or deleting any record
+- Changing a customer wallet balance or posting a ledger adjustment
+- Processing or authorizing a refund
+- Cancelling an active order or rental
+- Removing a number from inventory or reassigning its provider
+- Changing website settings or homepage CMS content
+- Deleting or modifying staff roles and permissions
 
 Each confirmation must require an explicit submit and must log the action and the confirming admin to the audit log.
